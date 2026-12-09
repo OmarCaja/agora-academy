@@ -87,6 +87,8 @@ export const pdfNameOverrides: Record<string, string> = {
     // 1º Bachillerato Exámenes
     "/ejercicios/1-bach/examenes/algebra-estadistica-1.pdf":
         "Álgebra y estadística 1",
+    "/ejercicios/1-bach/examenes/algebra-estadistica-2.pdf":
+        "Álgebra y estadística 2",
     "/ejercicios/1-bach/examenes/algebra-matematica-financiera-1.pdf":
         "Álgebra y matemática financiera 1",
     "/ejercicios/1-bach/examenes/complejos-funciones-derivadas-1.pdf":
