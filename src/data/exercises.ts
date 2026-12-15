@@ -91,10 +91,14 @@ export const pdfNameOverrides: Record<string, string> = {
         "Álgebra y estadística 2",
     "/ejercicios/1-bach/examenes/algebra-estadistica-3.pdf":
         "Álgebra y estadística 3",
+    "/ejercicios/1-bach/examenes/algebra-estadistica-4.pdf":
+        "Álgebra y estadística 4",
     "/ejercicios/1-bach/examenes/algebra-matematica-financiera-1.pdf":
         "Álgebra y matemática financiera 1",
     "/ejercicios/1-bach/examenes/complejos-funciones-derivadas-1.pdf":
         "Números complejos, funciones y derivadas 1",
+    "/ejercicios/1-bach/examenes/complejos-funciones-derivadas-2.pdf":
+        "Números complejos, funciones y derivadas 2",
     "/ejercicios/1-bach/examenes/funciones-limites-derivadas-1.pdf":
         "Funciones, límites y derivadas 1",
     "/ejercicios/1-bach/examenes/operaciones-ecuaciones-inecuaciones-1.pdf":
