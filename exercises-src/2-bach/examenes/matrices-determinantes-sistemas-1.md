@@ -1,14 +1,15 @@
 # Examen de matrices, determinantes y sistemas
 ### Ejercicio 1 (1 punto) - Ecuación matricial
 Halla la matriz $X$ que verifica $AX-B=2X$, siendo $A=\begin{pmatrix}5&1\\5&4\end{pmatrix}$ y $B=\begin{pmatrix}1&1\\1&2\end{pmatrix}$.
-### Ejercicio 2 (1 punto) - Operaciones con matrices
+### Ejercicio 2 (1,25 puntos) - Operaciones con matrices
 Dadas las matrices $A=\begin{pmatrix}1&2&0\\-1&0&1\\2&1&-1\end{pmatrix}$ y $B=\begin{pmatrix}0&1&-1\\2&-1&0\\1&0&3\end{pmatrix}$, calcula:
 - **a) (0,25p)** $A^2$
 - **b) (0,25p)** $2A-3B$
 - **c) (0,5p)** $AB-BA$
-### Ejercicio 3 (1,5 puntos) - Matriz inversa
+- **d) (0,25p)** $A^t$, $B^t$ y comprueba que $(AB)^t=B^tA^t$
+### Ejercicio 3 (1,25 puntos) - Matriz inversa
 Dada la matriz $C=\begin{pmatrix}1&2&0\\0&1&1\\1&2&1\end{pmatrix}$:
-- **a) (0,75p)** Calcula $C^{-1}$ mediante determinantes (matriz adjunta).
+- **a) (0,5p)** Calcula $C^{-1}$ mediante determinantes (matriz adjunta).
 - **b) (0,5p)** Calcula de nuevo $C^{-1}$ por el método de Gauss-Jordan.
 - **c) (0,25p)** Comprueba que la matriz obtenida es efectivamente la inversa de $C$.
 ### Ejercicio 4 (1 punto) - Rango según un parámetro
@@ -49,6 +50,12 @@ $$2A-3B=\begin{pmatrix}2&4&0\\-2&0&2\\4&2&-2\end{pmatrix}-\begin{pmatrix}0&3&-3\
 $$AB=\begin{pmatrix}4&-1&-1\\1&-1&4\\1&1&-5\end{pmatrix},\qquad BA=\begin{pmatrix}-3&-1&2\\3&4&-1\\7&5&-3\end{pmatrix}$$
 $$AB-BA=\begin{pmatrix}7&0&-3\\-2&-5&5\\-6&-4&-2\end{pmatrix}$$
 Como $AB-BA\neq O$, las matrices $A$ y $B$ no conmutan.
+**d)** La traspuesta se obtiene cambiando filas por columnas:
+$$A^t=\begin{pmatrix}1&-1&2\\2&0&1\\0&1&-1\end{pmatrix},\qquad B^t=\begin{pmatrix}0&2&1\\1&-1&0\\-1&0&3\end{pmatrix}$$
+Usando $AB$ del apartado c):
+$$(AB)^t=\begin{pmatrix}4&1&1\\-1&-1&1\\-1&4&-5\end{pmatrix}$$
+$$B^tA^t=\begin{pmatrix}0&2&1\\1&-1&0\\-1&0&3\end{pmatrix}\begin{pmatrix}1&-1&2\\2&0&1\\0&1&-1\end{pmatrix}=\begin{pmatrix}4&1&1\\-1&-1&1\\-1&4&-5\end{pmatrix}$$
+Ambas coinciden, luego $(AB)^t=B^tA^t$.
 ### Solución Ejercicio 3
 **a)** Desarrollando por la primera fila:
 $$\lvert C\rvert=1\cdot(1-2)-2\cdot(0-1)+0=1\neq 0$$
