@@ -12,24 +12,30 @@ Dada la matriz $C=\begin{pmatrix}1&2&0\\0&1&1\\1&2&1\end{pmatrix}$:
 - **a) (0,5p)** Calcula $C^{-1}$ mediante determinantes (matriz adjunta).
 - **b) (0,5p)** Calcula de nuevo $C^{-1}$ por el método de Gauss-Jordan.
 - **c) (0,25p)** Comprueba que la matriz obtenida es efectivamente la inversa de $C$.
-### Ejercicio 4 (1 punto) - Rango según un parámetro
+### Ejercicio 4 (1 punto) - Propiedades de los determinantes
+Sabiendo que $\begin{vmatrix}a&b&c\\d&e&f\\g&h&i\end{vmatrix}=3$, calcula, sin desarrollar los determinantes:
+- **a) (0,25p)** $\begin{vmatrix}d&e&f\\a&b&c\\g&h&i\end{vmatrix}$
+- **b) (0,25p)** $\begin{vmatrix}2a&2b&2c\\d&e&f\\3g&3h&3i\end{vmatrix}$
+- **c) (0,25p)** $\begin{vmatrix}a&b&c\\d+2a&e+2b&f+2c\\g&h&i\end{vmatrix}$
+- **d) (0,25p)** $\lvert 2A\rvert$ y $\lvert A^{-1}\rvert$, siendo $A=\begin{pmatrix}a&b&c\\d&e&f\\g&h&i\end{pmatrix}$
+### Ejercicio 5 (1 punto) - Rango según un parámetro
 Estudia el rango de la matriz $A=\begin{pmatrix}a&1&1\\1&a&1\\1&1&a\end{pmatrix}$ según los valores de $a$.
-### Ejercicio 5 (2 puntos) - Discusión de un sistema
+### Ejercicio 6 (1,75 puntos) - Discusión de un sistema
 Dado el sistema
 $$\begin{cases} x+y+z=1 \\ x+2y+az=2 \\ 2x+(a+1)y+3z=3\end{cases}$$
-- **a) (1p)** Discútelo según los valores del parámetro $a$.
+- **a) (0,75p)** Discútelo según los valores del parámetro $a$.
 - **b) (0,5p)** Resuélvelo para $a=1$.
 - **c) (0,5p)** Resuélvelo para $a=2$.
-### Ejercicio 6 (1 punto) - Método de Gauss
+### Ejercicio 7 (0,75 puntos) - Método de Gauss
 Resuelve por el método de Gauss el sistema
 $$\begin{cases} x+2y-z=-6 \\ 2x-y+3z=13 \\ -x+3y+z=-4\end{cases}$$
-### Ejercicio 7 (1 punto) - Regla de Cramer
+### Ejercicio 8 (0,75 puntos) - Regla de Cramer
 Resuelve por la regla de Cramer el sistema
 $$\begin{cases} 2x-y+z=2 \\ x+3y-2z=7 \\ 3x+y+z=6\end{cases}$$
-### Ejercicio 8 (1 punto) - Resolución matricial
+### Ejercicio 9 (0,75 puntos) - Resolución matricial
 Escribe el siguiente sistema en forma matricial $AX=B$ y resuélvelo despejando $X$:
 $$\begin{cases} 2x+y=1 \\ x+y+z=2 \\ y+3z=5\end{cases}$$
-### Ejercicio 9 (0,5 puntos) - Sistema sencillo
+### Ejercicio 10 (0,5 puntos) - Sistema sencillo
 Resuelve el sistema
 $$\begin{cases} y=2x-1 \\ z=x+3 \\ x+y+z=10\end{cases}$$
 ---
@@ -69,13 +75,24 @@ Se obtiene la misma matriz: $C^{-1}=\begin{pmatrix}-1&-2&2\\1&1&-1\\-1&0&1\end{p
 **c)**
 $$C\cdot C^{-1}=\begin{pmatrix}1&2&0\\0&1&1\\1&2&1\end{pmatrix}\begin{pmatrix}-1&-2&2\\1&1&-1\\-1&0&1\end{pmatrix}=\begin{pmatrix}1&0&0\\0&1&0\\0&0&1\end{pmatrix}=I$$
 ### Solución Ejercicio 4
+**a)** Se han intercambiado la primera y la segunda fila, y al intercambiar dos filas el determinante cambia de signo:
+$$\begin{vmatrix}d&e&f\\a&b&c\\g&h&i\end{vmatrix}=-3$$
+**b)** Si se multiplica una fila por un número, el determinante queda multiplicado por ese número. Aquí la primera fila va multiplicada por $2$ y la tercera por $3$:
+$$\begin{vmatrix}2a&2b&2c\\d&e&f\\3g&3h&3i\end{vmatrix}=2\cdot 3\cdot 3=18$$
+**c)** A la segunda fila se le ha sumado el doble de la primera, y sumar a una fila un múltiplo de otra no cambia el determinante:
+$$\begin{vmatrix}a&b&c\\d+2a&e+2b&f+2c\\g&h&i\end{vmatrix}=3$$
+**d)** $2A$ multiplica por $2$ cada una de las tres filas, luego
+$$\lvert 2A\rvert=2^3\lvert A\rvert=8\cdot 3=24$$
+Como $A\cdot A^{-1}=I$, $\lvert A\rvert\cdot\lvert A^{-1}\rvert=\lvert I\rvert=1$, luego
+$$\lvert A^{-1}\rvert=\dfrac{1}{\lvert A\rvert}=\dfrac13$$
+### Solución Ejercicio 5
 Por la regla de Sarrus:
 $$\lvert A\rvert=a^3+1+1-a-a-a=a^3-3a+2=(a-1)^2(a+2)$$
 que se anula para $a=1$ y $a=-2$.
 1. Si $a\neq 1$ y $a\neq -2$: $\lvert A\rvert\neq 0$, luego $\operatorname{rg}(A)=3$.
 2. Si $a=1$: las tres filas son $(1,1,1)$, iguales y no nulas, luego $\operatorname{rg}(A)=1$.
 3. Si $a=-2$: $\lvert A\rvert=0$ y $\begin{vmatrix}-2&1\\1&-2\end{vmatrix}=3\neq 0$, luego $\operatorname{rg}(A)=2$.
-### Solución Ejercicio 5
+### Solución Ejercicio 6
 **a)** Matriz de coeficientes $M$ y ampliada $M^*$:
 $$M=\begin{pmatrix}1&1&1\\1&2&a\\2&a+1&3\end{pmatrix},\qquad M^*=\left(\begin{array}{ccc|c}1&1&1&1\\1&2&a&2\\2&a+1&3&3\end{array}\right)$$
 $$\lvert M\rvert=1\cdot(6-a^2-a)-1\cdot(3-2a)+1\cdot(a+1-4)=-a^2+2a=-a(a-2)$$
@@ -90,25 +107,25 @@ Solución: $(x,y,z)=(-1,1,1)$.
 $$\begin{cases} x+y+z=1 \\ x+2y+2z=2\end{cases}$$
 Restándolas, $y+z=1$, y entonces $x=1-(y+z)=0$. Tomando $z=\lambda$:
 $$(x,y,z)=(0,\ 1-\lambda,\ \lambda),\quad \lambda\in\mathbb{R}$$
-### Solución Ejercicio 6
+### Solución Ejercicio 7
 $$\left(\begin{array}{ccc|c}1&2&-1&-6\\2&-1&3&13\\-1&3&1&-4\end{array}\right)\xrightarrow[F_3+F_1]{F_2-2F_1}\left(\begin{array}{ccc|c}1&2&-1&-6\\0&-5&5&25\\0&5&0&-10\end{array}\right)\xrightarrow{F_3+F_2}\left(\begin{array}{ccc|c}1&2&-1&-6\\0&-5&5&25\\0&0&5&15\end{array}\right)$$
 Resolviendo de abajo arriba:
 1. $5z=15\Rightarrow z=3$.
 2. $-5y+15=25\Rightarrow y=-2$.
 3. $x-4-3=-6\Rightarrow x=1$.
 Solución: $(x,y,z)=(1,-2,3)$.
-### Solución Ejercicio 7
+### Solución Ejercicio 8
 $$\lvert A\rvert=\begin{vmatrix}2&-1&1\\1&3&-2\\3&1&1\end{vmatrix}=2\cdot 5+1\cdot 7+1\cdot(-8)=9\neq 0$$
 El sistema es compatible determinado y se puede aplicar Cramer:
 $$x=\dfrac{\begin{vmatrix}2&-1&1\\7&3&-2\\6&1&1\end{vmatrix}}{9}=\dfrac{18}{9}=2,\qquad y=\dfrac{\begin{vmatrix}2&2&1\\1&7&-2\\3&6&1\end{vmatrix}}{9}=\dfrac{9}{9}=1,\qquad z=\dfrac{\begin{vmatrix}2&-1&2\\1&3&7\\3&1&6\end{vmatrix}}{9}=\dfrac{-9}{9}=-1$$
 Solución: $(x,y,z)=(2,1,-1)$.
-### Solución Ejercicio 8
+### Solución Ejercicio 9
 $$\underbrace{\begin{pmatrix}2&1&0\\1&1&1\\0&1&3\end{pmatrix}}_{A}\underbrace{\begin{pmatrix}x\\y\\z\end{pmatrix}}_{X}=\underbrace{\begin{pmatrix}1\\2\\5\end{pmatrix}}_{B}\ \Rightarrow\ X=A^{-1}B$$
 $$\lvert A\rvert=2\cdot(3-1)-1\cdot(3-0)+0=1\neq 0$$
 $$\operatorname{Adj}(A)=\begin{pmatrix}2&-3&1\\-3&6&-2\\1&-2&1\end{pmatrix}=\operatorname{Adj}(A)^t\ \Rightarrow\ A^{-1}=\begin{pmatrix}2&-3&1\\-3&6&-2\\1&-2&1\end{pmatrix}$$
 $$X=\begin{pmatrix}2&-3&1\\-3&6&-2\\1&-2&1\end{pmatrix}\begin{pmatrix}1\\2\\5\end{pmatrix}=\begin{pmatrix}1\\-1\\2\end{pmatrix}$$
 Solución: $(x,y,z)=(1,-1,2)$.
-### Solución Ejercicio 9
+### Solución Ejercicio 10
 Sustituyendo $y$ y $z$ en la tercera ecuación:
 $$x+(2x-1)+(x+3)=10\ \Rightarrow\ 4x+2=10\ \Rightarrow\ x=2$$
 Entonces $y=2\cdot 2-1=3$ y $z=2+3=5$.
