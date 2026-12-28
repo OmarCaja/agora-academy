@@ -1,10 +1,10 @@
 ---
 import { Icon } from "astro-icon/components";
-import { SITE_NAME } from "../data/site";
+import { SITE_NAME, SHORT_NAME } from "../data/site";
 ---
 
 <header class="global-nav">
-    <div class="nav-content">
+    <div class="nav-content shell">
         <a href="/" class="nav-logo" aria-label={SITE_NAME}>
             <svg
                 class="nav-logo-svg"
@@ -19,16 +19,19 @@ import { SITE_NAME } from "../data/site";
                         fill="currentColor"></path>
                 </g>
             </svg>
+            <span>{SHORT_NAME.toUpperCase()}</span>
         </a>
 
         <nav class="nav-links" aria-label="Secciones principales">
             <a href="/teoria/" data-nav-section="/teoria">Teoría</a>
             <a href="/ejercicios/" data-nav-section="/ejercicios">Ejercicios</a>
             <a href="/libros/" data-nav-section="/libros">Libros PDF</a>
-            <a href="/buscar/" data-nav-section="/buscar">Buscar</a>
             <a href="/mapa/" data-nav-section="/mapa">Mapa de conceptos</a>
-            <a href="/#contacto">Contacto</a>
         </nav>
+
+        <a href="/buscar/" class="nav-btn" aria-label="Buscar en toda la web" title="Buscar en toda la web">
+            <Icon name="ph:magnifying-glass" aria-hidden="true" />
+        </a>
 
         <button
             class="nav-btn theme-btn"
@@ -48,8 +51,11 @@ import { SITE_NAME } from "../data/site";
             aria-label="Menú de navegación"
             aria-expanded="false"
         >
-            <span class="accordion-icon"></span>
+            <Icon name="ph:list" class="icon-open" aria-hidden="true" />
+            <Icon name="ph:x" class="icon-close" aria-hidden="true" />
         </button>
+
+        <a href="/#contacto" class="btn btn-solid nav-contact">Contacto</a>
     </div>
 </header>
 <script>
@@ -71,7 +77,7 @@ import { SITE_NAME } from "../data/site";
     // Cmd/Ctrl+K opens the site-wide search from any page without a search box of its own
     // (the pages that have one focus it instead: see scripts/search.js).
     document.addEventListener("keydown", (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !document.getElementById("siteSearch")) {
+        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !document.querySelector("#siteSearch, #finder-input")) {
             e.preventDefault();
             window.location.assign("/buscar/");
         }
@@ -81,48 +87,38 @@ import { SITE_NAME } from "../data/site";
 <style>
     .global-nav {
         position: fixed;
-        top: 0;
-        left: 0;
-        right: 0;
-        height: 48px;
+        inset: 0 0 auto;
+        height: var(--nav-h);
         z-index: 1001;
-
-        background-color: var(--nav-bg);
-        border-bottom: 1px solid var(--nav-border);
-
-        /* backdrop-filter is declared in global.css to avoid LightningCSS stripping it */
-        transition:
-            background-color 0.3s ease,
-            border-color 0.3s ease;
+        background: var(--bg-primary);
+        border-bottom: 1px solid var(--rule-color);
     }
 
     .nav-content {
-        max-width: var(--shell);
-        margin: 0 auto;
         height: 100%;
-        /* Phones: theme toggle, centred logo, menu trigger. The DOM order is the
-           desktop reading order (logo, links, theme, menu). */
-        display: grid;
-        grid-template-columns: 1fr auto 1fr;
+        display: flex;
         align-items: center;
-        padding: 0 var(--spacing-xs);
-    }
-
-    .theme-btn {
-        grid-column: 1;
-        grid-row: 1;
-        justify-self: start;
+        gap: 4px;
     }
 
     .nav-logo {
-        grid-column: 2;
-        grid-row: 1;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        min-height: 44px;
+        margin-right: auto;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: 1.375rem;
+        letter-spacing: 0.02em;
+        color: var(--text-primary);
+        text-decoration: none;
     }
 
-    .menu-btn {
-        grid-column: 3;
-        grid-row: 1;
-        justify-self: end;
+    .nav-logo-svg {
+        width: 28px;
+        height: 28px;
+        color: var(--accent);
     }
 
     .nav-links {
@@ -130,139 +126,95 @@ import { SITE_NAME } from "../data/site";
     }
 
     .nav-links a {
-        display: inline-flex;
-        align-items: center;
-        height: 100%;
-        padding: 0 12px;
-        font-weight: 700;
-        font-size: var(--font-size-sm);
+        padding: 6px 10px;
+        font-family: var(--font-display);
+        font-weight: 500;
         color: var(--text-secondary);
         text-decoration: none;
         white-space: nowrap;
-        transition: color var(--transition), box-shadow var(--transition);
+        border-radius: 3px;
+        transition: background var(--transition), color var(--transition);
     }
 
     .nav-links a:hover {
         color: var(--text-primary);
-        box-shadow: inset 0 -2px 0 var(--rule-color);
+        background: var(--bg-secondary);
     }
 
     .nav-links a[aria-current] {
         color: var(--text-primary);
-        box-shadow: inset 0 -2px 0 var(--accent);
-    }
-
-    @media (min-width: 900px) {
-        .nav-content {
-            display: flex;
-            gap: var(--spacing-xs);
-        }
-
-        .nav-links {
-            display: flex;
-            height: 100%;
-            margin-left: var(--spacing-sm);
-        }
-
-        .theme-btn {
-            margin-left: auto;
-        }
+        background: var(--marker);
     }
 
     .nav-btn {
-        background: transparent;
-        border: none;
-        cursor: pointer;
-        padding: 0;
-        display: flex;
+        display: inline-flex;
         align-items: center;
         justify-content: center;
-        gap: 8px;
-        /* 44px minimum touch target */
-        min-width: 44px;
-        height: 100%;
-        transition: color 0.3s ease;
-        -webkit-tap-highlight-color: transparent;
-        opacity: 1;
-
+        width: 44px;
+        height: 44px;
         color: var(--text-primary);
+        background: none;
+        border: none;
+        border-radius: var(--radius);
+        cursor: pointer;
+        transition: background var(--transition);
+        -webkit-tap-highlight-color: transparent;
     }
 
-    .accordion-icon {
-        width: 14px;
-        height: 14px;
-        position: relative;
-        transition: transform 0.4s var(--ease);
-        opacity: 0.8;
+    .nav-btn:hover {
+        background: var(--bg-secondary);
     }
 
-    .accordion-icon::before,
-    .accordion-icon::after {
-        content: "";
-        position: absolute;
-        background: currentColor;
-        transition: transform 0.4s var(--ease);
+    .nav-btn :global(svg) {
+        width: 22px;
+        height: 22px;
     }
 
-    /* Horizontal line */
-    .accordion-icon::before {
-        width: 14px;
-        height: 2px;
-        top: 6px;
-        left: 0;
+    .nav-contact {
+        display: none;
     }
 
-    /* Vertical line */
-    .accordion-icon::after {
-        width: 2px;
-        height: 14px;
-        top: 0;
-        left: 6px;
-    }
-
-    .menu-btn.active .accordion-icon {
-        transform: rotate(45deg);
+    .menu-btn {
+        margin-right: -10px;
     }
 
     .theme-icon {
         display: flex;
-        width: 19px;
-        height: 19px;
     }
 
-    .theme-icon :global(.icon-sun),
-    .theme-icon :global(.icon-moon) {
-        width: 100%;
-        height: 100%;
-    }
-
-    .theme-icon :global(.icon-sun) {
+    .nav-btn :global(.icon-sun),
+    .menu-btn :global(.icon-close),
+    .menu-btn.active :global(.icon-open),
+    :global([data-theme="dark"]) .nav-btn :global(.icon-moon) {
         display: none;
     }
 
-    :global([data-theme="dark"]) .theme-icon :global(.icon-sun) {
+    :global([data-theme="dark"]) .nav-btn :global(.icon-sun),
+    .menu-btn.active :global(.icon-close) {
         display: block;
     }
 
-    :global([data-theme="dark"]) .theme-icon :global(.icon-moon) {
-        display: none;
-    }
+    @media (min-width: 1000px) {
+        .nav-links {
+            display: flex;
+            gap: 4px;
+            margin: 0 auto 0 36px;
+        }
 
-    .nav-logo {
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        min-width: 44px;
-        height: 100%;
-        transition: color 0.3s ease;
-        -webkit-tap-highlight-color: transparent;
-        opacity: 1;
-        color: var(--text-primary);
-    }
+        .nav-logo {
+            margin-right: 0;
+        }
 
-    .nav-logo-svg {
-        height: 20px;
-        width: auto;
-        display: block;
+        /* Every section is already in the bar, and its index page lists the rest. */
+        .menu-btn {
+            display: none;
+        }
+
+        .nav-contact {
+            display: inline-flex;
+            min-height: 40px;
+            padding: 6px 18px;
+            margin-left: 10px;
+        }
     }
 </style>

@@ -6,7 +6,8 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="site-footer">
-    <div class="footer-content reveal">
+    <div class="shell">
+    <div class="footer-content">
         <div class="footer-brand">
             <span class="footer-logo">{SHORT_NAME.toUpperCase()}</span>
             <p class="footer-tagline">Academia de matemáticas en {ADDRESS.city}</p>
@@ -17,6 +18,7 @@ const year = new Date().getFullYear();
             <a href="/teoria/">Teoría</a>
             <a href="/ejercicios/">Ejercicios</a>
             <a href="/libros/">Libros PDF</a>
+            <a href="/mapa/">Mapa de conceptos</a>
             <a href="/#contacto">Contacto</a>
             <a
                 href={INSTAGRAM_URL}
@@ -30,7 +32,7 @@ const year = new Date().getFullYear();
         </nav>
     </div>
 
-    <div class="footer-bottom reveal" style="--i: 1">
+    <div class="footer-bottom">
         <p>© {year} {SITE_NAME}. Todos los derechos reservados.</p>
         <p class="footer-credit">
             Desarrollado con
@@ -42,45 +44,34 @@ const year = new Date().getFullYear();
             </a>
         </p>
     </div>
+    </div>
 </footer>
 
 <style>
     .site-footer {
-        margin-top: var(--spacing-xl);
-        padding-top: var(--spacing-lg);
-        padding-bottom: var(--spacing-lg);
-        border-top: var(--border-width) solid var(--border-color);
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-md);
+        padding-block: var(--spacing-lg);
+        border-top: 1px solid var(--rule-color);
     }
 
-    .footer-content {
+    .footer-content,
+    .footer-bottom {
         display: flex;
-        flex-direction: column;
-        gap: var(--spacing-md);
+        flex-wrap: wrap;
+        align-items: center;
         justify-content: space-between;
-        align-items: flex-start;
-    }
-
-    .footer-brand {
-        display: flex;
-        flex-direction: column;
-        gap: 4px;
+        gap: var(--spacing-sm) var(--spacing-lg);
     }
 
     .footer-logo {
+        font-family: var(--font-display);
         font-weight: 700;
-        font-size: 1.3rem;
-        letter-spacing: 3px;
-        color: var(--text-primary);
-        align-self: flex-start;
+        font-size: 1.375rem;
+        letter-spacing: 0.02em;
     }
 
     .footer-tagline {
-        font-size: var(--font-size-md);
-        color: var(--text-muted);
         margin: 0;
+        color: var(--text-muted);
     }
 
     .footer-links {
@@ -90,55 +81,44 @@ const year = new Date().getFullYear();
     }
 
     .footer-links a {
-        color: var(--text-secondary);
-        text-decoration: none;
-        font-size: var(--font-size-md);
-        font-weight: 700;
-        /* 44px touch target; the hover rule sits on the text, not the box. */
         display: inline-flex;
         align-items: center;
         min-height: 44px;
-        text-underline-offset: 6px;
-        text-decoration-thickness: 2px;
-        transition: color var(--transition);
+        color: var(--text-secondary);
+        text-decoration: none;
     }
 
-    .footer-links a:hover {
-        color: var(--accent-strong);
+    .footer-links a:hover,
+    .footer-credit a:hover {
+        color: var(--accent);
         text-decoration: underline;
+        text-underline-offset: 4px;
     }
 
     .footer-social {
-        display: inline-flex;
         justify-content: center;
         min-width: 44px;
     }
 
     .footer-social svg {
-        width: 1.3rem;
-        height: 1.3rem;
+        width: 22px;
+        height: 22px;
     }
 
     .footer-bottom {
-        font-size: 0.78rem;
-        color: var(--text-muted);
-        border-top: 1px solid var(--rule-color);
-        padding-top: var(--spacing-sm);
-        margin-top: var(--spacing-xs);
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        gap: var(--spacing-xs);
+        margin-top: var(--spacing-sm);
+        font-size: var(--font-size-xs);
     }
 
     .footer-bottom p {
         margin: 0;
+        color: var(--text-muted);
     }
 
     .footer-credit {
         display: inline-flex;
         align-items: center;
-        gap: 1ch;
+        gap: 0.4em;
     }
 
     .footer-credit svg {
@@ -149,22 +129,9 @@ const year = new Date().getFullYear();
     .footer-credit a {
         display: inline-flex;
         align-items: center;
+        gap: 0.2em;
         min-height: 44px;
-        gap: 0.15em;
         color: var(--text-primary);
-        font-weight: 700;
         text-decoration: none;
-        transition: color var(--transition);
-    }
-
-    .footer-credit a:hover {
-        color: var(--accent-strong);
-    }
-
-    @media (min-width: 768px) {
-        .footer-content {
-            flex-direction: row;
-            align-items: center;
-        }
     }
 </style>

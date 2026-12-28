@@ -37,40 +37,40 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
                     data-search-text={[book.name, book.description, ...book.hits].join(" ")}
                 >
                     <a href={book.url} target="_blank" rel="noopener noreferrer" class="book-link" aria-describedby={hintId}>
-                        <div class="book-icon">
-                            <Icon name="ph:file-pdf" class="book-pdf-icon" aria-hidden="true" />
-                        </div>
+                        <Icon name="ph:file-pdf" aria-hidden="true" />
                         <span class="book-name">{book.name}</span>
                         <span class="book-meta meta-label">
-                            {count(book.chapters.length, "tema", "temas")} · {count(sectionCount, "sección", "secciones")}
-                            {book.pages ? ` · ${count(book.pages, "página", "páginas")}` : ""}
+                            {count(book.chapters.length, "tema", "temas")}, {count(sectionCount, "sección", "secciones")}{book.pages ? `, ${count(book.pages, "página", "páginas")}` : ""}
                         </span>
-                        <Icon name="ph:arrow-right" class="book-arrow" aria-hidden="true" />
                     </a>
-                    <div class="book-body">
-                        <p class="book-desc">{book.description}</p>
+                    <p class="book-desc">{book.description}</p>
+                    {/* Folded: a book can have forty sections. The search still reads them. */}
+                    <details class="book-index">
+                        <summary>
+                            Ver índice
+                            <Icon name="ph:caret-down-bold" class="caret" aria-hidden="true" />
+                        </summary>
                         <ul class="book-chapters">
                             {book.chapters.map((ch) => (
                                 <li>
                                     <strong>{ch.title}</strong>
-                                    <span>
-                                        {ch.sections.map((sec, i) => (
-                                            <>
-                                                {i > 0 && " · "}
+                                    <ul>
+                                        {ch.sections.map((sec) => (
+                                            <li>
                                                 {sec.page ? (
-                                                    <a href={`${book.url}#page=${sec.page}`} target="_blank" rel="noopener noreferrer">
+                                                    <a href={`${book.url}#page=${sec.page}`} target="_blank" rel="noopener noreferrer" class="link">
                                                         {sec.title}
                                                     </a>
                                                 ) : (
                                                     sec.title
                                                 )}
-                                            </>
+                                            </li>
                                         ))}
-                                    </span>
+                                    </ul>
                                 </li>
                             ))}
                         </ul>
-                    </div>
+                    </details>
                 </li>
             );
         })
@@ -80,121 +80,101 @@ const count = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : 
 <style>
     .book-list {
         list-style: none;
-        padding: 0;
-        margin: 0;
-        display: grid;
-        grid-template-columns: 1fr;
-        gap: var(--spacing-md);
     }
 
     .book {
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--radius);
-        background: var(--bg-secondary);
-        box-shadow: 3px 3px 0 var(--shadow-color);
+        padding-block: var(--spacing-md);
+        border-top: 1px solid var(--rule-color);
     }
 
     .book-link {
         display: grid;
-        grid-template-columns: auto 1fr auto;
+        grid-template-columns: 32px 1fr;
         align-items: center;
-        column-gap: var(--spacing-sm);
-        row-gap: 2px;
-        padding: var(--spacing-sm);
+        gap: 2px 14px;
+        color: var(--accent);
         text-decoration: none;
-        color: var(--text-primary);
-        transition: background var(--transition);
     }
 
-    .book-link:hover {
-        background: var(--bg-primary);
-    }
-
-    .book-body {
-        display: grid;
-        gap: var(--spacing-xs);
-        padding: 0 var(--spacing-sm) var(--spacing-sm);
-    }
-
-    .book-icon {
-        width: 36px;
-        height: 36px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        color: var(--on-accent);
-        background: var(--accent);
-    }
-
-    :global(.book-pdf-icon) {
-        width: 20px;
-        height: 20px;
+    .book-link :global(svg) {
+        width: 32px;
+        height: 32px;
     }
 
     .book-name {
-        font-size: var(--step-1);
-        font-weight: 700;
-        line-height: 1.3;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-2);
+        line-height: 1.25;
+    }
+
+    .book-link:hover .book-name {
+        color: var(--accent-strong);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
     }
 
     .book-meta {
         grid-column: 2;
-        grid-row: 2;
-        color: var(--text-muted);
-    }
-
-    .book-link :global(.book-arrow) {
-        grid-column: 3;
-        grid-row: 1 / span 2;
-        width: 18px;
-        height: 18px;
-        color: var(--accent);
-        transition: transform var(--transition);
-    }
-
-    .book-link:hover :global(.book-arrow) {
-        transform: translateX(4px);
-    }
-
-    .book-desc,
-    .book-chapters {
-        margin: 0;
-    }
-
-    .book-chapters a {
-        color: inherit;
-        text-decoration: underline;
-        text-decoration-thickness: 1px;
-        text-underline-offset: 3px;
-    }
-
-    .book-chapters a:hover {
-        text-decoration-thickness: 2px;
-        color: var(--text-primary);
     }
 
     .book-desc {
-        font-size: var(--font-size-sm);
-        line-height: 1.5;
-        color: var(--text-tertiary);
+        max-width: 66ch;
+        margin: 8px 0 0;
+    }
+
+    .book-index {
+        margin-top: 4px;
+    }
+
+    .book-index summary {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 44px;
+        font-weight: 600;
+        color: var(--accent);
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .book-index summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .book-index :global(.caret) {
+        width: 15px;
+        height: 15px;
+        transition: transform var(--transition);
+    }
+
+    .book-index[open] :global(.caret) {
+        transform: rotate(180deg);
     }
 
     .book-chapters {
         list-style: none;
-        padding: var(--spacing-xs) 0 0;
-        border-top: 1px solid var(--rule-color);
         display: grid;
-        gap: 6px;
-        font-size: var(--font-size-sm);
-        line-height: 1.5;
+        gap: var(--spacing-sm);
+        padding: 4px 0 8px;
     }
 
-    .book-chapters strong {
-        display: block;
+    .book-chapters ul {
+        list-style: none;
+        columns: 260px 2;
+        column-gap: var(--spacing-md);
     }
 
-    .book-chapters span {
-        color: var(--text-muted);
-        font-weight: 400;
+    .book-chapters .link {
+        display: inline-block;
+        padding-block: 5px;
+    }
+
+    @media (min-width: 640px) {
+        .book-desc,
+        .book-index {
+            margin-left: 46px;
+        }
     }
 </style>

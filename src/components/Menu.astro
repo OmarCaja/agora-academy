@@ -79,8 +79,8 @@ const isSectionActive = (section: MenuSection) => {
 
 <!-- Menu Overlay -->
 <div class="menu-overlay" id="menuOverlay" inert>
-    <div class="menu-accordion-inner">
-        <nav class="menu-nav">
+    <div>
+        <nav class="menu-nav" aria-label="Menú">
             <!-- Main links -->
             <div class="menu-group">
                 <a
@@ -259,203 +259,130 @@ const isSectionActive = (section: MenuSection) => {
 </script>
 
 <style>
-    /* ===== MENU OVERLAY ===== */
     .menu-overlay {
         position: fixed;
-        top: 48px;
-        left: 0;
-        right: 0;
-        background: var(--bg-primary);
+        inset: var(--nav-h) 0 0;
         z-index: 1000;
-        opacity: 0;
+        background: var(--bg-primary);
         visibility: hidden;
-        pointer-events: none;
-        transform: translateY(-8px);
-        transition:
-            transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-            opacity 0.3s ease,
-            visibility 0s linear 0.35s;
-        max-height: calc(100dvh - 48px);
+        opacity: 0;
+        transition: opacity 0.18s ease, visibility 0s linear 0.18s;
         overflow-y: auto;
         overscroll-behavior: contain;
-        -webkit-overflow-scrolling: touch;
     }
 
     .menu-overlay.active {
-        opacity: 1;
         visibility: visible;
-        pointer-events: all;
-        transform: translateY(0);
-        transition:
-            transform 0.35s cubic-bezier(0.4, 0, 0.2, 1),
-            opacity 0.3s ease;
-    }
-
-    .menu-accordion-inner {
-        min-height: 0;
-        display: flex;
-        justify-content: center;
+        opacity: 1;
+        transition: opacity 0.18s ease;
     }
 
     .menu-nav {
-        display: flex;
-        flex-direction: column;
-        gap: 5px;
-        padding: var(--spacing-lg);
-        padding-bottom: calc(30px + env(safe-area-inset-bottom));
-        max-width: 500px;
-        width: 100%;
+        max-width: 640px;
+        margin: 0 auto;
+        padding: 12px var(--gutter) calc(40px + env(safe-area-inset-bottom));
     }
 
+    .menu-nav > .menu-group {
+        border-bottom: 1px solid var(--rule-color);
+    }
+
+    .menu-group-title,
     .menu-item {
-        font-size: 1.125rem;
-        color: var(--text-muted);
-        text-decoration: none;
-        padding: 12px 20px;
-        border-left: 3px solid transparent;
-        transition: color var(--transition), border-left-color var(--transition);
-        display: block;
-        line-height: 1.4;
-    }
-
-    .menu-item:hover {
-        color: var(--text-primary);
-        border-left-color: var(--border-color);
-    }
-
-    .menu-item.active {
-        color: var(--text-primary);
-        border-left-color: var(--accent);
-        font-weight: 700;
-    }
-
-    .menu-group {
-        margin-top: var(--spacing-sm);
-    }
-
-    .menu-group-title {
-        font-size: 1.125rem;
-        color: var(--text-muted);
-        padding: 8px 20px;
-        font-weight: 700;
-        transition: color var(--transition), border-left-color var(--transition);
-        width: 100%;
-        text-align: left;
-        background: none;
-        font-family: inherit;
-        border: none;
-        border-left: 3px solid transparent;
-        cursor: pointer;
         display: flex;
         align-items: center;
         justify-content: space-between;
+        width: 100%;
+        min-height: 60px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: 1.5rem;
+        line-height: 1.25;
+        text-align: left;
+        color: var(--text-primary);
+        text-decoration: none;
+        background: none;
+        border: none;
+        cursor: pointer;
     }
 
-    .menu-group-title.active {
-        color: var(--text-primary);
-        border-left-color: var(--accent);
+    .nested .menu-group-title {
+        min-height: 48px;
+        font-size: 1.125rem;
     }
 
-    .menu-group-title:hover {
+    .menu-item {
+        min-height: 44px;
+        padding: 6px 0 6px 16px;
+        font-family: var(--font-family);
+        font-weight: 400;
+        font-size: 1.0625rem;
+        color: var(--text-secondary);
+    }
+
+    .accordion-inner > .menu-item {
+        padding-left: 0;
+    }
+
+    .nested .accordion-inner > .menu-item {
+        padding-left: 16px;
+    }
+
+    a.menu-group-title:hover,
+    .menu-item:hover {
+        color: var(--accent);
+    }
+
+    /* The page you are on, highlighted as in the desktop bar. */
+    .menu-item.active,
+    a.menu-group-title.active {
         color: var(--text-primary);
+        text-decoration: underline;
+        text-decoration-color: var(--marker);
+        text-decoration-thickness: 0.5em;
+        text-underline-offset: -0.25em;
+        text-decoration-skip-ink: none;
     }
 
     .accordion-icon {
-        width: 12px;
-        height: 12px;
-        position: relative;
-        transition: transform var(--transition);
-        opacity: 0.5;
-    }
-
-    .accordion-icon::before,
-    .accordion-icon::after {
-        content: "";
-        position: absolute;
-        background: currentColor;
-        transition: transform var(--transition);
-    }
-
-    .accordion-icon::before {
-        width: 12px;
-        height: 2px;
-        top: 5px;
-        left: 0;
-    }
-
-    .accordion-icon::after {
-        width: 2px;
-        height: 12px;
-        top: 0;
-        left: 5px;
+        flex-shrink: 0;
+        width: 11px;
+        height: 11px;
+        margin: 0 6px;
+        border: solid var(--accent);
+        border-width: 0 2.5px 2.5px 0;
+        transform: translateY(-3px) rotate(45deg);
+        transition: transform 0.25s var(--ease);
     }
 
     .menu-group.active > .menu-group-title .accordion-icon {
-        transform: rotate(45deg);
+        transform: translateY(3px) rotate(225deg);
     }
 
     .accordion-content {
         display: grid;
         grid-template-rows: 0fr;
-        transition:
-            grid-template-rows 0.4s cubic-bezier(0.4, 0, 0.2, 1),
-            opacity 0.4s ease,
-            margin 0.4s ease;
-        opacity: 0;
-        overflow: hidden;
-    }
-
-    .menu-group.active > .accordion-content {
-        grid-template-rows: 1fr;
-        opacity: 1;
-        margin-top: 5px;
-        margin-bottom: var(--spacing-sm);
+        visibility: hidden;
+        transition: grid-template-rows 0.25s var(--ease), visibility 0s linear 0.25s;
     }
 
     .accordion-inner {
         min-height: 0;
+        overflow: hidden;
     }
 
-    .menu-link {
-        text-decoration: none;
-        transition: color var(--transition), border-left-color var(--transition);
-        cursor: pointer;
+    .menu-overlay.active .menu-group.active > .accordion-content {
+        grid-template-rows: 1fr;
+        visibility: visible;
+        transition: grid-template-rows 0.25s var(--ease);
     }
 
-    .menu-link:hover {
-        color: var(--text-primary);
+    /* A closed group inside an open one stays out of the tab order. */
+    .menu-overlay .menu-group.active .menu-group:not(.active) > .accordion-content {
+        visibility: hidden;
     }
 
-    .menu-subitem {
-        font-size: 1.125rem;
-        padding-left: 30px;
-    }
-
-    @media (min-width: 768px) {
-        .menu-item,
-        .menu-group-title {
-            font-size: 1.25rem;
-        }
-    }
-
-    .menu-group.nested {
-        margin-top: 5px;
-    }
-
-    .menu-group.nested .menu-group-title {
-        font-size: 1rem;
-        opacity: 0.9;
-        font-weight: 700;
-        padding: 6px 20px 6px 35px;
-        min-height: 44px;
-    }
-
-    .menu-group.nested .menu-item {
-        font-size: 1rem;
-        padding: 11px 15px;
-    }
-
-    .menu-group.nested .menu-subitem {
-        padding-left: 50px;
+    .menu-nav > .menu-group.active > .accordion-content > .accordion-inner {
+        padding-bottom: 12px;
     }
 </style>

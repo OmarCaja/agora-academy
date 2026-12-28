@@ -39,7 +39,7 @@ const card = (e) => {
     web.href = e.w;
     links.append(web);
     if (e.u) {
-        const pdf = el("a", "", `Libro PDF${e.p ? ` · pág. ${e.p}` : ""}`);
+        const pdf = el("a", "", `Libro PDF${e.p ? `, pág. ${e.p}` : ""}`);
         pdf.href = e.p ? `${e.u}#page=${e.p}` : e.u;
         pdf.target = "_blank";
         pdf.rel = "noopener noreferrer";

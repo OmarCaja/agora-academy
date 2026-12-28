@@ -92,7 +92,7 @@ const topicSchema = {
     schema={topicSchema}
     showProgressBar={true}
 >
-    <div class="content-section measure">
+    <div class="content-section">
         <Breadcrumbs
             items={[
                 { label: "Inicio", href: "/" },
@@ -102,75 +102,79 @@ const topicSchema = {
             ]}
         />
 
-        <Header title={title.toUpperCase()} />
+        <Header title={title}>
+            <div class="topic-meta">
+                <p>
+                    {levelsLabel}. Unos {estimatedReadTime} min de lectura, {sections.length} {sections.length === 1 ? "sección" : "secciones"}{totalFormulas > 0 && ` y ${totalFormulas} ${totalFormulas === 1 ? "fórmula" : "fórmulas"}`}.
+                </p>
+                {book && (
+                    <a class="btn btn-line" href={book.url} target="_blank" rel="noopener noreferrer">
+                        <Icon name="ph:file-pdf" aria-hidden="true" />
+                        Descargar en PDF
+                    </a>
+                )}
+            </div>
+        </Header>
 
-        <div class="topic-meta">
-            <p class="topic-stats">
-                {levelsLabel} · ~{estimatedReadTime} min de lectura · {sections.length} {sections.length === 1 ? "sección" : "secciones"}
-                {totalFormulas > 0 && ` · ${totalFormulas} ${totalFormulas === 1 ? "fórmula" : "fórmulas"}`}
-            </p>
-            {book && (
-                <a class="pdf-button" href={book.url} target="_blank" rel="noopener noreferrer">
-                    <Icon name="ph:file-pdf" aria-hidden="true" />
-                    Descargar en PDF
-                </a>
-            )}
-        </div>
+        <div class="doc">
+            <aside class="doc-side" aria-label="Buscar e índice">
+                <SearchBox
+                    placeholder="Buscar en este tema…"
+                    label="Buscar en este tema (pulsa / para enfocar)"
+                    countSingular="resultado encontrado"
+                    countPlural="resultados encontrados"
+                />
+                <div id="tocWrapper">
+                    <TableOfContents sections={sections} />
+                </div>
+            </aside>
 
-        <SearchBox
-            placeholder="Buscar en este tema..."
-            label="Buscar en este tema (pulsa / para enfocar)"
-            countSingular="resultado encontrado"
-            countPlural="resultados encontrados"
-        />
-
-        <div id="tocWrapper">
-            <TableOfContents sections={sections} />
-        </div>
-
-        <div id="theoryContent">
-            {
-                sections.map((section) => (
-                    <section
-                        id={slugify(section.title)}
-                        class="theory-section reveal"
-                        data-search-section
-                        data-search-text={section.title}
-                    >
-                        <h2>{section.title}</h2>
-                        <div class="properties-container">
-                            {section.items.map((item, i) => (
-                                <div
-                                    class="property-item"
-                                    id={`${slugify(section.title)}-${i + 1}`}
-                                    data-search-item
-                                    data-search-text={[
-                                        item.title,
-                                        item.description,
-                                        item.example,
-                                        item.formula,
-                                    ]
-                                        .filter(Boolean)
-                                        .join(" ")}
-                                >
-                                    <PropertyBox
-                                        title={item.title}
-                                        kind={item.kind}
-                                        formula={item.formula}
-                                        example={item.example}
-                                        description={item.description}
-                                    />
+            <div class="doc-main">
+                <div id="theoryContent">
+                    {
+                        sections.map((section) => (
+                            <section
+                                id={slugify(section.title)}
+                                class="theory-section"
+                                data-search-section
+                                data-search-text={section.title}
+                            >
+                                <h2>{section.title}</h2>
+                                <div class="properties-container">
+                                    {section.items.map((item, i) => (
+                                        <div
+                                            class="property-item"
+                                            id={`${slugify(section.title)}-${i + 1}`}
+                                            data-search-item
+                                            data-search-text={[
+                                                item.title,
+                                                item.description,
+                                                item.example,
+                                                item.formula,
+                                            ]
+                                                .filter(Boolean)
+                                                .join(" ")}
+                                        >
+                                            <PropertyBox
+                                                title={item.title}
+                                                kind={item.kind}
+                                                formula={item.formula}
+                                                example={item.example}
+                                                description={item.description}
+                                            />
+                                        </div>
+                                    ))}
                                 </div>
-                            ))}
-                        </div>
-                    </section>
-                ))
-            }
+                            </section>
+                        ))
+                    }
+                </div>
+
+                <NoResults message="No se han encontrado contenidos que coincidan con la búsqueda." />
+
+                <TopicPager prev={prevTopic} next={nextTopic} />
+            </div>
         </div>
-
-        <NoResults message="No se han encontrado contenidos que coincidan con la búsqueda." />
-
-        <TopicPager prev={prevTopic} next={nextTopic} />
     </div>
 </BaseLayout>
 
@@ -179,60 +183,39 @@ const topicSchema = {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        gap: var(--spacing-xs) var(--spacing-md);
-        margin-top: -20px;
-        margin-bottom: var(--spacing-md);
+        gap: var(--spacing-sm) var(--spacing-md);
+        margin-top: var(--spacing-sm);
     }
 
-    /* Facts about the page, not controls: plain text, no box. */
-    .topic-stats {
+    .topic-meta p {
         margin: 0;
-        font-size: var(--font-size-sm);
+        font-size: var(--step-1);
         color: var(--text-muted);
     }
 
-    .pdf-button {
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-        min-height: 44px;
-        padding: 0 var(--spacing-sm);
-        font-size: var(--font-size-sm);
-        font-weight: 700;
-        color: var(--text-primary);
-        text-decoration: none;
-        white-space: nowrap;
-        border: var(--border-width) solid var(--border-color);
-        box-shadow: 3px 3px 0 var(--shadow-color);
-        transition:
-            transform var(--transition),
-            box-shadow var(--transition);
+    .theory-section h2 {
+        margin-bottom: 0;
     }
 
-    .pdf-button :global(svg) {
-        width: 17px;
-        height: 17px;
-        flex-shrink: 0;
-    }
+    /* The sheet: margin line, kinds on its left, text on its right. */
+    @media (min-width: 760px) {
+        .theory-section {
+            --margin-col: 136px;
+            --margin-gap: 28px;
+            position: relative;
+        }
 
-    .pdf-button:hover {
-        transform: translate(-2px, -2px);
-        box-shadow: 5px 5px 0 var(--shadow-color);
-    }
+        .theory-section::before {
+            content: "";
+            position: absolute;
+            inset: 4px auto 0 var(--margin-col);
+            width: 1.5px;
+            background: var(--accent);
+            opacity: 0.55;
+        }
 
-    .pdf-button:active {
-        transform: translate(1px, 1px);
-        box-shadow: 1px 1px 0 var(--shadow-color);
-    }
-
-    .theory-section {
-        margin-bottom: var(--spacing-xl);
-    }
-
-    .properties-container {
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-md);
+        .theory-section h2 {
+            padding-left: calc(var(--margin-col) + var(--margin-gap));
+        }
     }
 </style>

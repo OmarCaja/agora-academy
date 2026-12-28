@@ -14,8 +14,8 @@ import { Icon } from "astro-icon/components";
 ---
 
 <div class="search-container">
-    <div class="search-input-wrapper">
-        <Icon name="ph:magnifying-glass" class="search-icon" aria-hidden="true" />
+    <div class="field">
+        <Icon name="ph:magnifying-glass" aria-hidden="true" />
         <input
             type="search"
             id="siteSearch"
@@ -24,7 +24,7 @@ import { Icon } from "astro-icon/components";
             autocomplete="off"
             data-external={external ? "" : undefined}
         />
-        <kbd class="search-kbd" id="searchKbd" aria-hidden="true">/</kbd>
+        <kbd id="searchKbd" aria-hidden="true">/</kbd>
         <button
             type="button"
             id="clearSearch"
@@ -32,7 +32,7 @@ import { Icon } from "astro-icon/components";
             aria-label="Limpiar búsqueda"
             style="display: none;"
         >
-            <Icon name="ph:x-bold" class="clear-icon" aria-hidden="true" />
+            <Icon name="ph:x-bold" aria-hidden="true" />
         </button>
     </div>
     <p
@@ -41,8 +41,7 @@ import { Icon } from "astro-icon/components";
         aria-live="polite"
         data-count-singular={countSingular}
         data-count-plural={countPlural}
-    >
-    </p>
+    ></p>
 </div>
 
 <script>
@@ -54,133 +53,37 @@ import { Icon } from "astro-icon/components";
         margin-bottom: var(--spacing-md);
     }
 
-    .search-input-wrapper {
-        position: relative;
+    /* #searchKbd and #clearSearch are shown and hidden by the scripts. */
+    .clear-btn {
+        position: absolute;
+        right: 2px;
         display: flex;
         align-items: center;
-    }
-
-    :global(.search-icon) {
-        position: absolute;
-        left: 14px;
-        width: 18px;
-        height: 18px;
-        color: var(--text-muted);
-        pointer-events: none;
-    }
-
-    #siteSearch {
-        width: 100%;
-        padding: 12px 68px 12px 42px;
-        font-family: var(--font-family);
-        font-size: 1rem;
-        color: var(--text-primary);
-        background: var(--bg-raised);
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--radius);
-        box-shadow: 2px 2px 0 var(--shadow-color);
-        transition: transform var(--transition), box-shadow var(--transition);
-        -webkit-appearance: none;
-        appearance: none;
-    }
-
-    /* Disable native search cancel / clear buttons */
-    #siteSearch::-webkit-search-cancel-button,
-    #siteSearch::-webkit-search-decoration,
-    #siteSearch::-webkit-search-results-button,
-    #siteSearch::-webkit-search-results-decoration {
-        -webkit-appearance: none;
-        appearance: none;
-        display: none;
-    }
-
-    #siteSearch::placeholder {
-        color: var(--text-muted);
-        opacity: 1;
-    }
-
-    #siteSearch:focus {
-        /* Same lift as buttons and cards on hover. */
-        outline: none;
-        transform: translate(-2px, -2px);
-        box-shadow: 4px 4px 0 var(--shadow-color);
-    }
-
-    /* The lift's transform paints the input over the icon, key hint and clear
-       button that sit on it: keep them on top and move them with it. */
-    :global(.search-icon),
-    .search-kbd,
-    .clear-btn {
-        z-index: 1;
-        transition: transform var(--transition);
-    }
-    .search-input-wrapper:focus-within :global(.search-icon),
-    .search-input-wrapper:focus-within .search-kbd {
-        transform: translate(-2px, -2px);
-    }
-
-    .search-kbd {
-        position: absolute;
-        right: 14px;
-        font-family: var(--font-family);
-        font-size: var(--font-size-xs);
-        color: var(--text-muted);
-        background: var(--bg-primary);
-        border: 1px solid var(--border-color);
-        padding: 2px 6px;
-        border-radius: var(--radius);
-        pointer-events: none;
-        box-shadow: 1px 1px 0 var(--shadow-color);
-        align-items: center;
         justify-content: center;
-    }
-
-    .clear-btn {
-        position: absolute;
-        right: 10px;
-        background: transparent;
+        width: 44px;
+        height: 44px;
+        color: var(--text-muted);
+        background: none;
         border: none;
-        padding: 6px;
         cursor: pointer;
-        color: var(--text-muted);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--radius);
-        transition: color var(--transition), transform var(--transition);
     }
 
     .clear-btn:hover {
-        color: var(--text-primary);
-        transform: scale(1.1);
+        color: var(--accent);
     }
 
-    .search-input-wrapper:focus-within .clear-btn {
-        transform: translate(-2px, -2px);
-    }
-
-    .search-input-wrapper:focus-within .clear-btn:hover {
-        transform: translate(-2px, -2px) scale(1.1);
-    }
-
-    :global(.clear-icon) {
+    .clear-btn :global(svg) {
         width: 16px;
         height: 16px;
     }
 
     .search-count {
+        margin: 6px 0 0;
         font-size: var(--font-size-sm);
         color: var(--text-muted);
-        margin-top: 6px;
-        min-height: 1.2em;
     }
 
-    @media (max-width: 480px) {
-        .search-kbd {
-            display: none !important;
-        }
-        #siteSearch {
-            padding-right: 42px;
-        }
+    .search-count:empty {
+        margin: 0;
     }
 </style>

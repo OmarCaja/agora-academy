@@ -36,8 +36,7 @@ const toggleMenu = () => {
     toggleBtn.setAttribute("aria-expanded", String(isActive));
     overlay.inert = !isActive;
     // Keep keyboard and screen-reader focus inside the open panel.
-    const main = document.getElementById("main-content");
-    if (main) main.inert = isActive;
+    document.querySelectorAll("#main-content, .site-footer").forEach((el) => (el.inert = isActive));
 
     if (isActive) {
         // Lock body scroll

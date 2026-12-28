@@ -1,7 +1,6 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
 import Header from "../components/Header.astro";
-import { Icon } from "astro-icon/components";
 import { SITE_NAME } from "../data/site";
 ---
 
@@ -10,90 +9,28 @@ import { SITE_NAME } from "../data/site";
     description={`La página que buscas no existe o ha sido movida. Vuelve a la página principal de ${SITE_NAME}.`}
     currentPage="404"
 >
-    <div class="content-section measure">
-        <Header title="404" subtitle="Página no encontrada" />
-
-        <section class="reveal">
-            <div class="info-box">
-                <div class="not-found-body">
-                    <p class="error-msg">
-                        Parece que esta página no existe, ha cambiado de dirección o se ha movido.
-                    </p>
-                    <p>Puedes volver al inicio o explorar nuestros materiales:</p>
-
-                    <div class="action-links">
-                        <a href="/" class="action-btn primary-btn">
-                            <Icon name="ph:arrow-left" aria-hidden="true" />
-                            Volver al inicio
-                        </a>
-                        <a href="/ejercicios/" class="action-btn secondary-btn">
-                            Ver ejercicios
-                        </a>
-                        <a href="/teoria/" class="action-btn secondary-btn">
-                            Ver teoría
-                        </a>
-                    </div>
-                </div>
-            </div>
-        </section>
+    <div class="content-section measure not-found">
+        <Header
+            title="Esta página no existe"
+            subtitle="Puede que haya cambiado de dirección. Busca lo que necesitas o vuelve al inicio."
+        />
+        <div class="actions">
+            <a href="/buscar/" class="btn btn-solid">Buscar en la web</a>
+            <a href="/teoria/" class="btn btn-line">Ver teoría</a>
+            <a href="/ejercicios/" class="btn btn-line">Ver ejercicios</a>
+            <a href="/" class="btn btn-line">Ir al inicio</a>
+        </div>
     </div>
 </BaseLayout>
 
 <style>
-    .not-found-body {
-        display: flex;
-        flex-direction: column;
-        gap: var(--spacing-sm);
+    .not-found {
+        padding-block: var(--spacing-2xl);
     }
 
-    .error-msg {
-        font-size: var(--step-1);
-        color: var(--text-primary);
-        line-height: 1.5;
-    }
-
-    .action-links {
+    .actions {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--spacing-sm);
-        margin-top: var(--spacing-sm);
-    }
-
-    .action-btn {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 8px;
-        white-space: nowrap;
-        padding: 12px 20px;
-        font-family: var(--font-family);
-        font-size: var(--font-size-sm);
-        font-weight: 700;
-        text-decoration: none;
-        border-radius: var(--radius);
-        border: var(--border-width) solid var(--border-color);
-        transition: transform var(--transition), box-shadow var(--transition), background-color var(--transition), color var(--transition), border-color var(--transition);
-        box-shadow: 3px 3px 0 var(--shadow-color);
-    }
-
-    .action-btn:hover {
-        transform: translate(-2px, -2px);
-        box-shadow: 5px 5px 0 var(--shadow-color);
-    }
-
-    .primary-btn {
-        background: var(--accent);
-        border-color: var(--accent);
-        color: var(--on-accent);
-    }
-
-    .secondary-btn {
-        background: var(--bg-raised);
-        color: var(--text-primary);
-    }
-
-    .action-btn :global(svg) {
-        width: 16px;
-        height: 16px;
+        gap: 12px;
     }
 </style>

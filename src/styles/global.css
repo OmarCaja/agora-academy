@@ -1,89 +1,87 @@
-/* ===== CSS VARIABLES ===== */
+/* ===== TOKENS =====
+   One ink. Light is ink on paper, dark is chalk on slate; there is no other hue,
+   so weight, fill and line width tell things apart. See DESIGN.md. */
 :root {
-    /* Light theme surfaces & ink */
+    color-scheme: light;
+
+    /* Surfaces */
     --bg-primary: #f4f4f4;
     --bg-secondary: #e8e8e8;
     --bg-raised: #fdfdfd;
+    --grid: #e2e2e2;
+
+    /* Ink */
     --text-primary: #1f1f1f;
     --text-secondary: #3a3a3a;
     --text-tertiary: #4a4a4a;
     --text-muted: #5a5a5a;
     --border-color: #1f1f1f;
     --rule-color: rgba(31, 31, 31, 0.18);
-    --shadow-color: rgba(31, 31, 31, 0.32);
 
-    /* Accent — no chromatic ink. `--accent` reuses the ink/chalk neutral so
-       fills, rules and icons register as tone, not colour. `--on-accent` is
-       text sitting on an accent fill. */
+    /* Links, buttons, curves: the same ink */
     --accent: var(--text-primary);
-    --accent-strong: var(--text-primary);
+    --accent-strong: var(--text-secondary);
     --on-accent: var(--bg-primary);
+    --marker: rgba(31, 31, 31, 0.18); /* highlighter: definitions, "you are here" */
 
-    /* Navigation */
-    --nav-bg: rgba(250, 250, 250, 0.82);
-    --nav-border: rgba(31, 31, 31, 0.14);
+    /* Contact band */
+    --band: #1f1f1f;
+    --on-band: #f4f4f4;
+    --on-band-soft: #cccccc;
 
-    /* Layout & Spacing */
-    --shell: 1120px;
-    --measure: 820px;
-    --spacing-xs: 10px;
-    --spacing-sm: 15px;
-    --spacing-md: 20px;
+    /* Layout */
+    --nav-h: 64px;
+    --shell: 1200px;
+    --measure: 760px;
+    --gutter: clamp(20px, 4vw, 40px);
+    --spacing-xs: 8px;
+    --spacing-sm: 16px;
+    --spacing-md: 24px;
     --spacing-lg: 40px;
-    --spacing-xl: 60px;
-    --spacing-2xl: 88px;
+    --spacing-xl: 64px;
+    --spacing-2xl: clamp(64px, 9vw, 112px);
 
-    /* Visual effects */
-    --radius: 0px;
-    --transition-speed: 0.28s;
-    --transition: var(--transition-speed) var(--ease);
-    --ease: cubic-bezier(0.16, 1, 0.3, 1);
-    --border-width: 2px;
-    --shadow-offset: 5px;
+    --radius: 8px;
+    --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --transition: 0.18s var(--ease);
 
-    /* Typography — Space Mono ships 400 and 700 only, in roman and italic.
-       Hierarchy is carried by size, case, tracking and colour, never by
-       intermediate weights the family does not have. */
-    --font-family: "Space Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-    /* Running text only. Space Grotesk is Space Mono's proportional sibling:
-       same letterforms, readable measure in paragraphs. Headings, labels,
-       buttons and navigation stay on --font-family. */
-    --font-body: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-    --font-size-base: 16px;
-    --font-size-md: 1rem;
-    --font-size-sm: 0.9rem;
-    --font-size-xs: 0.78rem;
-    --step-0: 1rem;
-    --step-1: clamp(1.05rem, 0.99rem + 0.3vw, 1.2rem);
-    --step-2: clamp(1.25rem, 1.13rem + 0.6vw, 1.55rem);
-    --step-3: clamp(1.5rem, 1.28rem + 1.1vw, 2.1rem);
-    --step-4: clamp(1.95rem, 1.5rem + 2.2vw, 3.1rem);
-    --step-5: clamp(2.3rem, 1.6rem + 3.4vw, 4.1rem);
-    --line-height: 1.65;
+    /* Typography. Gabarito for headings and controls; Atkinson Hyperlegible for
+       everything that is read, because it keeps 1, l, I, 0 and O apart. */
+    --font-display: "Gabarito Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-family: "Atkinson Hyperlegible Next Variable", ui-sans-serif, system-ui, sans-serif;
+    --font-size-sm: 0.9375rem;
+    --font-size-xs: 0.875rem;
+    --step-0: 1.0625rem;
+    --step-1: clamp(1.125rem, 1.08rem + 0.25vw, 1.25rem);
+    --step-2: clamp(1.3rem, 1.2rem + 0.5vw, 1.6rem);
+    --step-3: clamp(1.7rem, 1.45rem + 1.1vw, 2.4rem);
+    --step-4: clamp(2.3rem, 1.8rem + 2.4vw, 3.75rem);
+    --step-5: clamp(2.7rem, 1.7rem + 4.4vw, 5.25rem);
 }
 
-/* Dark theme */
 [data-theme="dark"] {
+    color-scheme: dark;
+
     --bg-primary: #161616;
     --bg-secondary: #202020;
     --bg-raised: #262626;
+    --grid: #232323;
+
     --text-primary: #f2f2f2;
     --text-secondary: #dedede;
     --text-tertiary: #cccccc;
     --text-muted: #a8a8a8;
     --border-color: #f2f2f2;
     --rule-color: rgba(242, 242, 242, 0.22);
-    --shadow-color: rgba(242, 242, 242, 0.26);
 
-    --accent: var(--text-primary);
-    --accent-strong: var(--text-primary);
-    --on-accent: var(--bg-primary);
+    --marker: rgba(242, 242, 242, 0.22);
 
-    --nav-bg: rgba(20, 20, 20, 0.82);
-    --nav-border: rgba(242, 242, 242, 0.14);
+    --band: #262626;
+    --on-band: #f2f2f2;
+    --on-band-soft: #cccccc;
 }
 
-/* ===== GLOBAL RESET ===== */
+/* ===== RESET & BASE ===== */
 * {
     margin: 0;
     padding: 0;
@@ -91,180 +89,54 @@
 }
 
 html {
-    height: 100%;
-    height: -webkit-fill-available;
-    /* Height of .global-nav (48px) + breathing room */
-    scroll-padding-top: 74px;
-    /* ponytail: overflow-x: hidden removed — breaks backdrop-filter in Chrome; body already has it */
-    width: 100%;
+    scroll-padding-top: calc(var(--nav-h) + 24px);
+    background: var(--bg-primary);
+    -webkit-text-size-adjust: 100%;
 }
 
-/* Smooth anchor scrolling is motion; it must respect the OS setting. */
 @media (prefers-reduced-motion: no-preference) {
     html {
         scroll-behavior: smooth;
     }
 }
 
-/* Extended background to prevent transparent areas on Safari over-scroll */
-html::before {
-    content: '';
-    position: fixed;
-    top: -100vh;
-    left: 0;
-    right: 0;
-    bottom: -100vh;
-    background: var(--bg-primary);
-    z-index: -1;
-    transition: background var(--transition);
-}
-
-/* Form controls don't inherit the page font by default. */
 button,
-input,
-select,
-textarea {
+input {
     font-family: inherit;
 }
 
-/* ===== BASE STYLES ===== */
 body {
+    position: relative;
     font-family: var(--font-family);
+    font-size: var(--step-0);
+    line-height: 1.6;
     background: var(--bg-primary);
     color: var(--text-primary);
-    line-height: var(--line-height);
-    padding: var(--spacing-md);
-    /* Safe area padding for notched devices */
-    padding-top: max(var(--spacing-md), env(safe-area-inset-top));
-    padding-bottom: max(var(--spacing-md), env(safe-area-inset-bottom));
-    padding-left: max(var(--spacing-md), env(safe-area-inset-left));
-    padding-right: max(var(--spacing-md), env(safe-area-inset-right));
-    font-size: var(--font-size-md);
-    transition:
-        background var(--transition),
-        color var(--transition);
-    min-height: 100%;
-    min-height: -webkit-fill-available;
-    overflow-x: clip; /* 'hidden' breaks backdrop-filter by creating a stacking context; 'clip' clips without that side-effect */
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow-x: clip;
     overflow-wrap: break-word;
-    word-wrap: break-word;
     -webkit-font-smoothing: antialiased;
 }
 
-/* Prevent scrolling when menu is open - Standard and Safari fix */
+/* Menu open: lock the page behind it (fixed position is what iOS needs). */
 body.menu-open {
     position: fixed;
     width: 100%;
     overflow: hidden;
 }
 
-body.menu-open #main-content {
-    filter: blur(10px);
-    pointer-events: none;
-}
-
 #main-content {
-    transition: filter var(--transition);
+    flex: 1;
+    width: 100%;
+    padding-top: var(--nav-h);
 }
 
-/* Nav blur — must live here: LightningCSS strips backdrop-filter from scoped component styles */
-.global-nav {
-    -webkit-backdrop-filter: saturate(170%) blur(18px);
-    backdrop-filter: saturate(170%) blur(18px);
-}
-
-/* Focus styles for accessibility */
 :focus-visible {
     outline: 3px solid var(--accent);
     outline-offset: 3px;
-}
-
-/* Skip link for keyboard users */
-.skip-link {
-    position: absolute;
-    top: -100px;
-    left: 20px;
-    background: var(--accent);
-    color: var(--on-accent);
-    font-weight: 700;
-    padding: var(--spacing-sm);
-    z-index: 2000;
-    text-decoration: none;
-    transition: top 0.3s ease;
-}
-
-.skip-link:focus {
-    top: 20px;
-}
-
-/* Main container */
-.container {
-    max-width: var(--shell);
-    margin: 0 auto;
-    padding: 0 var(--spacing-xs);
-    padding-top: 48px;
-    /* Height of GlobalNav */
-}
-
-/* Reading column for document-shaped pages (theory, exercises, 404) */
-.measure {
-    max-width: var(--measure);
-    margin: 0 auto;
-}
-
-/* ===== UTILITIES ===== */
-.diagram-tree {
-    font-family: var(--font-family);
-    padding: var(--spacing-md);
-    background: var(--bg-raised);
-    border: 1px solid var(--rule-color);
-    border-radius: var(--radius);
-    font-size: var(--font-size-sm);
-    line-height: 1.5;
-    white-space: pre;
-    overflow-x: auto;
-    max-width: 100%;
-    color: var(--text-primary);
-    margin: var(--spacing-sm) 0;
-    transition: background var(--transition), border-color var(--transition);
-}
-
-/* ===== CONTENT ===== */
-section {
-    margin-bottom: var(--spacing-lg);
-}
-
-h2 {
-    font-family: var(--font-family);
-    font-weight: 700;
-    font-size: var(--step-3);
-    line-height: 1.2;
-    letter-spacing: -0.015em;
-    margin: var(--spacing-xs) 0 var(--spacing-md);
-}
-
-h3 {
-    font-size: var(--step-1);
-    font-weight: 700;
-    line-height: 1.3;
-    margin-bottom: var(--spacing-sm);
-    color: var(--text-secondary);
-}
-
-p {
-    font-family: var(--font-body);
-    margin-bottom: var(--spacing-sm);
-    color: var(--text-tertiary);
-}
-
-/* Prose that is not a <p>: theory explanations, worked examples and the
-   secondary text of cards and list rows. */
-.description,
-.example-formula,
-.link-row-detail,
-.pdf-detail,
-.cell-desc {
-    font-family: var(--font-body);
+    border-radius: 2px;
 }
 
 ::selection {
@@ -272,78 +144,274 @@ p {
     color: var(--on-accent);
 }
 
+mark {
+    background: var(--marker);
+    color: inherit;
+}
+
 address {
     font-style: normal;
 }
 
-/* Label role (DESIGN.md): counts, metadata, pager direction, section eyebrows. */
-.meta-label,
-p.meta-label {
-    font-family: var(--font-family);
+h1,
+h2,
+h3 {
+    font-family: var(--font-display);
     font-weight: 700;
-    font-size: var(--font-size-xs);
-    line-height: 1.4;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    text-wrap: balance;
 }
 
-/* ===== INFO BOX ===== */
-.info-box {
-    box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
-    background: var(--bg-secondary);
-    border: var(--border-width) solid var(--border-color);
-    padding: 25px;
+h2 {
+    font-size: var(--step-3);
+    line-height: 1.12;
+    letter-spacing: -0.01em;
     margin-bottom: var(--spacing-md);
-    border-radius: var(--radius);
-    transition: background var(--transition), border-color var(--transition), box-shadow var(--transition);
 }
 
-/* ===== ACCESSIBILITY ===== */
+h3 {
+    font-size: var(--step-2);
+    line-height: 1.2;
+}
+
+p {
+    margin-bottom: var(--spacing-sm);
+    color: var(--text-tertiary);
+    text-wrap: pretty;
+}
+
+.skip-link {
+    position: absolute;
+    top: -100px;
+    left: 20px;
+    z-index: 2000;
+    padding: 12px 18px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+    border-radius: var(--radius);
+}
+
+.skip-link:focus {
+    top: 12px;
+}
+
 .sr-only {
     position: absolute;
     width: 1px;
     height: 1px;
-    padding: 0;
     margin: -1px;
     overflow: hidden;
-    clip: rect(0, 0, 0, 0);
+    clip-path: inset(50%);
     white-space: nowrap;
-    border-width: 0;
 }
 
-/* ===== ENTRY / SCROLL REVEAL =====
-   Motivation: sequences a section's content in reading order so the eye lands
-   on the headline before the supporting detail. One transform + opacity only. */
-.reveal {
-    opacity: 1;
-    transform: none;
-    transition:
-        opacity 0.55s var(--ease),
-        transform 0.55s var(--ease);
-    transition-delay: calc(var(--i, 0) * 70ms);
+/* ===== PAGE LAYOUT ===== */
+.content-section,
+.shell {
+    width: 100%;
+    max-width: calc(var(--shell) + 2 * var(--gutter));
+    margin-inline: auto;
+    padding-inline: var(--gutter);
 }
 
-.reveal.is-hidden {
-    opacity: 0;
-    transform: translateY(18px);
+/* One reading column: search, 404. */
+.content-section.measure {
+    max-width: calc(var(--measure) + 2 * var(--gutter));
 }
 
-/* ===== MAP LINK ===== */
-.map-link {
-    color: var(--text-primary);
+/* Document pages: search and contents beside the text. The side column stays
+   in view, so both are one glance away on a long topic. */
+.doc {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--spacing-lg);
+}
+
+.doc-main section {
+    margin-bottom: var(--spacing-xl);
+}
+
+@media (min-width: 1000px) {
+    .doc {
+        grid-template-columns: 264px minmax(0, 1fr);
+        gap: 56px;
+    }
+
+    .doc-side {
+        position: sticky;
+        top: calc(var(--nav-h) + 24px);
+        align-self: start;
+        max-height: calc(100dvh - var(--nav-h) - 48px);
+        overflow-y: auto;
+        scrollbar-width: thin;
+        /* Room for the focus ring, which the scroll container would clip. */
+        padding: 6px;
+        margin: -6px;
+    }
+}
+
+/* ===== SHARED PIECES ===== */
+.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    min-height: 48px;
+    padding: 10px 22px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: var(--step-0);
+    line-height: 1.2;
     text-decoration: none;
-    border-bottom: 1px solid var(--accent);
-    transition: color var(--transition), border-color var(--transition);
+    white-space: nowrap;
+    border: 2px solid var(--accent);
+    border-radius: var(--radius);
+    cursor: pointer;
+    transition: background var(--transition), color var(--transition), border-color var(--transition);
+    -webkit-tap-highlight-color: transparent;
 }
 
-.map-link:hover {
+.btn svg {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+}
+
+.btn-solid {
+    background: var(--accent);
+    color: var(--on-accent);
+}
+
+.btn-solid:hover {
+    background: var(--accent-strong);
+    border-color: var(--accent-strong);
+}
+
+.btn-line {
+    background: var(--bg-primary);
+    color: var(--accent);
+}
+
+.btn-line:hover {
+    background: var(--bg-secondary);
+    border-color: var(--accent-strong);
     color: var(--accent-strong);
 }
 
-/* ===== EASTER EGG - FALLING PI DIGITS ===== */
+.btn[hidden] {
+    display: none;
+}
+
+/* Search field: SearchBox.astro and the home page. */
+.field {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.field > svg {
+    position: absolute;
+    left: 14px;
+    width: 20px;
+    height: 20px;
+    color: var(--text-muted);
+    pointer-events: none;
+}
+
+.field input {
+    width: 100%;
+    min-height: 48px;
+    padding: 10px 44px;
+    font-size: 1rem;
+    color: var(--text-primary);
+    background: var(--bg-raised);
+    border: 1.5px solid var(--border-color);
+    border-radius: var(--radius);
+    transition: border-color var(--transition);
+    -webkit-appearance: none;
+    appearance: none;
+    text-overflow: ellipsis;
+}
+
+.field input:hover {
+    border-color: var(--accent);
+}
+
+.field input:focus {
+    border-color: var(--accent);
+    outline: 3px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    outline-offset: 0;
+    border-radius: var(--radius);
+}
+
+.field input::placeholder {
+    color: var(--text-muted);
+    opacity: 1;
+}
+
+.field input::-webkit-search-cancel-button,
+.field input::-webkit-search-decoration {
+    -webkit-appearance: none;
+    display: none;
+}
+
+.field kbd {
+    position: absolute;
+    right: 12px;
+    min-width: 24px;
+    text-align: center;
+    font-family: inherit;
+    font-size: var(--font-size-xs);
+    line-height: 22px;
+    color: var(--text-muted);
+    border: 1px solid var(--rule-color);
+    border-radius: 4px;
+    pointer-events: none;
+}
+
+@media (pointer: coarse) {
+    .field kbd {
+        display: none !important;
+    }
+}
+
+/* Text links inside content. */
+.link {
+    color: var(--accent);
+    text-decoration: underline;
+    text-decoration-thickness: 1px;
+    text-underline-offset: 4px;
+    transition: color var(--transition);
+}
+
+.link:hover {
+    color: var(--accent-strong);
+    text-decoration-thickness: 2px;
+}
+
+/* Counts and metadata. */
+.meta-label {
+    font-family: var(--font-family);
+    font-weight: 400;
+    font-size: var(--font-size-sm);
+    line-height: 1.4;
+    color: var(--text-muted);
+}
+
+/* Highlighter stroke behind a run of text, one per line when it wraps. */
+.marker {
+    padding: 0.05em 0.3em;
+    margin-inline: -0.3em;
+    background: var(--marker);
+    border-radius: 3px;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+}
+
+/* ===== EASTER EGG: FALLING PI DIGITS ===== */
 .pi-digit {
     position: fixed;
-    font-family: var(--font-family);
+    font-family: var(--font-display);
     font-weight: 700;
     font-size: 2rem;
     color: var(--accent);
@@ -365,85 +433,79 @@ p.meta-label {
     }
 }
 
-/* ===== RESPONSIVE - DESKTOP ===== */
-@media (min-width: 768px) {
-    body {
-        padding: var(--spacing-md) var(--spacing-lg) var(--spacing-xl);
-    }
-
-    section {
-        margin-bottom: var(--spacing-2xl);
-    }
-
-    .info-box {
-        padding: 35px;
-    }
-}
-
-/* ===== REDUCED MOTION =====
-   Mandatory at MOTION_INTENSITY 5. Everything that moves collapses to static:
-   reveals resolve instantly, hover lifts stop translating, the pi rain is
-   suppressed at the source in animations.js, and smooth scrolling is off
-   (it is only enabled under no-preference above). */
+/* ===== REDUCED MOTION ===== */
 @media (prefers-reduced-motion: reduce) {
     *,
     *::before,
     *::after {
         animation-duration: 0.001ms !important;
+        animation-delay: 0ms !important;
         animation-iteration-count: 1 !important;
         transition-duration: 0.001ms !important;
         transition-delay: 0ms !important;
         scroll-behavior: auto !important;
     }
-
-    .reveal,
-    .reveal.is-hidden {
-        opacity: 1 !important;
-        transform: none !important;
-    }
 }
 
-/* Print styles for clean exam / study sheet printing */
+/* ===== PRINT ===== */
 @media print {
+    /* Always ink on paper, whatever theme is on screen. */
+    :root,
+    [data-theme="dark"] {
+        --bg-primary: #ffffff;
+        --bg-secondary: #f5f5f5;
+        --bg-raised: #ffffff;
+        --text-primary: #000000;
+        --text-secondary: #000000;
+        --text-tertiary: #000000;
+        --text-muted: #444444;
+        --border-color: #000000;
+        --rule-color: #cccccc;
+        --accent: #000000;
+        --marker: #eeeeee;
+    }
+
     .global-nav,
     .menu-overlay,
+    .doc-side,
     .search-container,
     .progress-container,
     .scroll-to-top,
+    .site-footer,
+    .btn,
     .skip-link {
         display: none !important;
     }
 
-    body {
-        background: #ffffff !important;
-        color: #000000 !important;
-        padding: 0;
+    /* Flex and grid boxes don't split well across sheets. */
+    body,
+    .doc {
+        display: block;
     }
 
-    .container {
-        max-width: 100%;
+    #main-content {
         padding-top: 0;
     }
 
-    .reveal,
-    .reveal.is-hidden {
-        opacity: 1 !important;
-        transform: none !important;
+    .content-section {
+        max-width: 100%;
+        padding: 0;
     }
 
-    /* Prevent cutting formulas or content cards in half across printed pages */
-    .property-box,
-    .info-box,
+    /* Keep each formula and graph on one sheet, and a heading with what follows it.
+       Not whole cards: one with a graph can fill a sheet and leave the last one blank. */
     .formula-container,
-    .example-container,
-    section {
+    .katex-display,
+    .property-box img {
         break-inside: avoid;
-        page-break-inside: avoid;
     }
 
-    .formula {
-        background: #f8f8f8 !important;
-        color: #000000 !important;
-        border: 1px solid #cccccc !important;
+    .property-box {
+        display: block !important;
+    }
+
+    h2,
+    h3 {
+        break-after: avoid;
     }
 }

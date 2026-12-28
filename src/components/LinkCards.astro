@@ -1,6 +1,4 @@
 ---
-import { Icon } from "astro-icon/components";
-
 // List of internal navigation rows (theory and exercise indexes). PdfList is
 // the counterpart for PDF downloads, which open in a new tab.
 interface Props {
@@ -15,98 +13,68 @@ const { items, detailOnMobile = false } = Astro.props;
 
 <ul class:list={["link-rows", { "detail-on-mobile": detailOnMobile }]}>
     {items.map((item) => (
-        <li data-search-item data-search-text={item.title}>
+        <li data-search-item data-search-text={`${item.title} ${item.meta ?? ""}`}>
             <a href={item.href} class="link-row">
                 <span class="link-row-title">{item.title}</span>
                 {item.meta && <span class="link-row-meta meta-label">{item.meta}</span>}
                 {item.detail && <span class="link-row-detail" set:html={item.detail} />}
-                <Icon name="ph:arrow-right" class="link-row-arrow" aria-hidden="true" />
             </a>
         </li>
     ))}
 </ul>
 
 <style>
-    /* One bordered sheet with ruled rows, instead of a grid of equal cards:
-       a long list stays scannable and no description has to be cut short. */
     .link-rows {
         list-style: none;
-        padding: 0;
-        margin: 0;
-        background: var(--bg-secondary);
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--radius);
-        box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
-        transition: background var(--transition);
     }
 
-    /* Rule below, not above: the search hides rows with display:none, and a
-       hidden first row must not leave a stray rule at the top of the sheet. */
-    .link-rows li:not(:last-child) {
-        border-bottom: 1px solid var(--rule-color);
+    .link-rows li {
+        border-top: 1px solid var(--rule-color);
     }
 
     .link-row {
         display: grid;
-        grid-template-columns: 1fr auto auto;
-        align-items: center;
-        column-gap: var(--spacing-sm);
-        row-gap: 2px;
-        min-height: 56px;
-        padding: 12px var(--spacing-sm);
-        text-decoration: none;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 2px var(--spacing-sm);
+        padding: 16px 0;
         color: var(--text-primary);
-        transition: background var(--transition);
-    }
-
-    .link-row:hover {
-        background: var(--bg-raised);
+        text-decoration: none;
     }
 
     .link-row-title {
-        grid-column: 1;
-        font-size: var(--step-1);
-        font-weight: 700;
-        line-height: 1.3;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-2);
+        line-height: 1.25;
+        color: var(--accent);
+    }
+
+    .link-row:hover .link-row-title {
+        color: var(--accent-strong);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
     }
 
     .link-row-meta {
-        grid-column: 2;
-        color: var(--text-muted);
-        white-space: nowrap;
-    }
-
-    .link-row :global(.link-row-arrow) {
-        grid-column: 3;
-        grid-row: 1;
-        width: 18px;
-        height: 18px;
-        color: var(--accent);
-        transition: transform var(--transition);
-    }
-
-    .link-row:hover :global(.link-row-arrow) {
-        transform: translateX(4px);
+        text-align: right;
     }
 
     .link-row-detail {
         display: none;
-        grid-column: 1 / -1;
-        font-size: var(--font-size-sm);
+        grid-column: 1;
+        max-width: 66ch;
         line-height: 1.5;
-        color: var(--text-muted);
-        max-width: 68ch;
+        color: var(--text-tertiary);
     }
 
     .detail-on-mobile .link-row-detail {
         display: block;
+        grid-column: 1 / -1;
     }
 
     @media (min-width: 600px) {
-        .link-row {
-            padding: var(--spacing-sm) var(--spacing-md);
-        }
-
         .link-row-detail {
             display: block;
         }

@@ -17,7 +17,7 @@ const { title, description, currentPage = "index", schema, showProgressBar = fal
 // suffix so the page's own words fit in Google's ~60-character title.
 const fullTitle = title.includes(SITE_NAME) ? title : `${title} | ${SHORT_NAME} ${ADDRESS.city}`;
 
-// Single branded 1200x630 card, regenerated with scripts/generate-og-card.py.
+// Single branded 1200x630 card, regenerated with scripts/generate-brand-images.mjs.
 const ogImage = new URL("/og/agora-og.png", Astro.site);
 const ogImageAlt =
   `${SHORT_NAME}, academia de matemáticas en ${ADDRESS.city} para ${LEVELS}.`;
@@ -28,10 +28,8 @@ import Footer from "../components/Footer.astro";
 import ReadingProgressBar from "../components/ReadingProgressBar.astro";
 import ScrollToTop from "../components/ScrollToTop.astro";
 import { ClientRouter } from "astro:transitions";
-import "@fontsource/space-mono/400.css";
-import "@fontsource/space-mono/700.css";
-import "@fontsource/space-grotesk/400.css";
-import "@fontsource/space-grotesk/700.css";
+import "@fontsource-variable/gabarito";
+import "@fontsource-variable/atkinson-hyperlegible-next";
 import "katex/dist/katex.min.css";
 import "../styles/global.css";
 ---
@@ -211,10 +209,10 @@ import "../styles/global.css";
     <ReadingProgressBar visible={showProgressBar} transition:persist />
     <Menu currentPage={currentPage} transition:persist />
 
-    <main id="main-content" class="container">
+    <main id="main-content">
       <slot />
-      <Footer />
     </main>
+    <Footer />
 
     <ScrollToTop transition:persist />
 

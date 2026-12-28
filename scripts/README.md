@@ -54,7 +54,7 @@ save(fig, 'my-graph.png')          # ← output filename
 |---------|-------------|
 | `draw_axes(ax, xlim, ylim)` | Cartesian axes with arrows and base style |
 | `save(fig, 'name.png')` | Saves to `OUT/` at 150 dpi and closes the figure |
-| `BLUE` `RED` `GREEN` `ORANGE` | Single-ink names, all resolve to the same ink black (site DESIGN.md forbids any chromatic hue). Keep using the semantic name for the role, but tell roles apart within one figure via `ls` (linestyle), marker shape (`'o'` vs `'s'`), or `hatch`, never a literal hex color |
+| `BLUE` `RED` `GREEN` `ORANGE` | Single-ink names, all resolve to the same ink black (graphs are printed in the books, so they stay black: see DESIGN.md). Keep using the semantic name for the role, but tell roles apart within one figure via `ls` (linestyle), marker shape (`'o'` vs `'s'`), or `hatch`, never a literal hex color |
 | `np.linspace(a, b, n)` | Array of `n` evenly spaced points between `a` and `b` |
 | `plt.Circle((x,y), r, ...)` | Circle patch (useful for hollow points at discontinuities) |
 
@@ -65,3 +65,13 @@ When asking the AI to generate a new graph, give it this context:
 > *"Using the script `scripts/generate-math-graphs.py` as a template,
 > add a new graph for [description]. Save it as
 > `public/ejemplos/[folder]/[name].png` and update the corresponding JSON."*
+
+## `generate-brand-images.mjs`
+
+Draws the share image (`public/og/agora-og.png`) and the app icons (`public/favicon/`, `public/favicon.ico`) with headless Chrome, using the site's fonts, colours and `src/data/site.ts`. Run it after changing any of those:
+
+```bash
+node scripts/generate-brand-images.mjs
+```
+
+It does not touch `public/favicon/logo.png`, which the book and exam PDFs print.

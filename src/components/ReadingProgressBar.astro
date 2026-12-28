@@ -33,12 +33,12 @@ const { visible = false } = Astro.props;
         .progress-container {
             display: block;
             position: fixed;
-            top: 48px; /* Height of GlobalNav */
+            top: calc(var(--nav-h) - 1px);
+            z-index: 1002;
             left: 0;
             width: 100%;
-            height: 3px;
+            height: 2px;
             background: transparent;
-            z-index: 1000;
             pointer-events: none;
         }
 

@@ -7,6 +7,7 @@ import SearchBox from "../../components/SearchBox.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import LinkCards from "../../components/LinkCards.astro";
 import NoResults from "../../components/NoResults.astro";
+import { formatLevels } from "../../data/exercises";
 import { sortTopics } from "../../data/topics";
 import { renderMath } from "../../utils/math";
 import { slugify } from "../../utils/slugify";
@@ -17,12 +18,11 @@ for (const entry of sortTopics(await getCollection("topics"))) {
     const title = entry.data.menuGroup || "General";
     let group = groups.find((g) => g.title === title);
     if (!group) groups.push((group = { title, items: [] }));
-    const count = entry.data.sections.length;
     group.items.push({
         title: entry.data.title,
         href: `/teoria/${entry.id}/`,
         detail: renderMath(entry.data.description),
-        meta: `${count} ${count === 1 ? "sección" : "secciones"}`,
+        meta: formatLevels(entry.data.levels),
     });
 }
 ---
@@ -32,47 +32,35 @@ for (const entry of sortTopics(await getCollection("topics"))) {
     description="Apuntes de matemáticas por temas para E.S.O. y Bachillerato: fórmulas, ejemplos resueltos y gráficas."
     currentPage="teoria"
 >
-    <div class="content-section measure">
+    <div class="content-section">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Teoría" }]} />
-        <Header title="TEORÍA" />
-        <p class="intro">Apuntes por temas, con fórmulas, ejemplos resueltos y gráficas.</p>
-        <SearchBox
-            placeholder="Buscar temas..."
-            label="Buscar temas (pulsa / para enfocar)"
-            countSingular="tema encontrado"
-            countPlural="temas encontrados"
-        />
+        <Header title="Teoría" subtitle="Apuntes por temas, con fórmulas, ejemplos resueltos y gráficas." />
 
-        <div id="tocWrapper">
-            <TableOfContents sections={groups} />
+        <div class="doc">
+            <aside class="doc-side" aria-label="Buscar e índice">
+                <SearchBox
+                    placeholder="Buscar tema o curso…"
+                    label="Buscar temas (pulsa / para enfocar)"
+                    countSingular="tema encontrado"
+                    countPlural="temas encontrados"
+                />
+                <div id="tocWrapper">
+                    <TableOfContents sections={groups} noun="bloques" />
+                </div>
+            </aside>
+
+            <div class="doc-main">
+                {
+                    groups.map((group) => (
+                        <section id={slugify(group.title)} data-search-section data-search-text={group.title}>
+                            <h2>{group.title}</h2>
+                            <LinkCards items={group.items} />
+                        </section>
+                    ))
+                }
+
+                <NoResults message="No se han encontrado temas que coincidan con la búsqueda." />
+            </div>
         </div>
-
-        {
-            groups.map((group) => (
-                <section id={slugify(group.title)} class="group" data-search-section data-search-text={group.title}>
-                    <h2>{group.title}</h2>
-                    <LinkCards items={group.items} />
-                </section>
-            ))
-        }
-
-        <NoResults message="No se han encontrado temas que coincidan con la búsqueda." />
     </div>
 </BaseLayout>
-
-<style>
-    .intro {
-        color: var(--text-muted);
-        margin-bottom: var(--spacing-md);
-    }
-
-    .group {
-        margin-bottom: var(--spacing-xl);
-    }
-
-    .group h2 {
-        padding-bottom: var(--spacing-xs);
-        margin-bottom: var(--spacing-md);
-        border-bottom: 2px solid var(--accent);
-    }
-</style>

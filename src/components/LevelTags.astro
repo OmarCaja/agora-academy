@@ -1,33 +1,18 @@
 ---
-const levels = ["Primaria", "E.S.O.", "Bachillerato", "Universidad"];
+import { LEVELS } from "../data/site";
+
+// Each level is its own element: clicking one drops the rain of pi digits (scripts/animations.js).
+const parts = LEVELS.split(/(, | y )/);
 ---
 
-<div class="levels">
-    {levels.map((level) => <span class="level-tag">{level}</span>)}
-</div>
+<p class="levels">{parts.map((part, i) => (i % 2 ? part : <span class="level-tag">{part}</span>))}</p>
 
 <style>
     .levels {
-        display: flex;
-        flex-wrap: wrap;
-        gap: var(--spacing-xs);
-        margin-top: var(--spacing-md);
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-1);
+        color: var(--text-primary);
     }
-
-    .level-tag {
-        background: var(--bg-secondary);
-        padding: 7px var(--spacing-sm);
-        font-size: var(--font-size-sm);
-        font-weight: 700;
-        box-shadow: 3px 3px 0 var(--shadow-color);
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--radius);
-        transition:
-            transform var(--transition),
-            box-shadow var(--transition),
-            background var(--transition);
-        /* Disable iOS Safari tap highlight */
-        -webkit-tap-highlight-color: transparent;
-    }
-
 </style>

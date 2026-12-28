@@ -2,7 +2,7 @@
 import { Icon } from "astro-icon/components";
 ---
 
-{/* Sentinel sits ~400px down the document. Once it leaves the viewport the
+{/* The sentinel spans the top of the document. Once it leaves the viewport the
     reader has scrolled far enough for the button to be useful. This replaces a
     window "scroll" listener (Section 5.D hard ban). */}
 <span id="scrollSentinel" aria-hidden="true"></span>
@@ -15,11 +15,6 @@ import { Icon } from "astro-icon/components";
 >
     <Icon name="ph:arrow-up-bold" class="scroll-icon" aria-hidden="true" />
 </button>
-
-{/* Entrance mimics the print metaphor: the shadow starts out of register
-    and slams into its resting 3px offset, like a stamp landing, instead
-    of a generic fade/slide. global.css's reduced-motion override already
-    collapses this to the plain opacity/transform transition below. */}
 
 <script>
     // The button and sentinel are transition:persist, so the observer is kept
@@ -59,97 +54,54 @@ import { Icon } from "astro-icon/components";
 </script>
 
 <style>
-    /* Kept as a rendered (opacity 0) box rather than visibility:hidden, so it
-       is unambiguously an IntersectionObserver target across engines. */
+    /* Covers the first 1200px of the page, or all of a shorter one (the body is its
+       containing block). Kept as a rendered (opacity 0) box rather than
+       visibility:hidden, so it is unambiguously an IntersectionObserver target. */
     #scrollSentinel {
         position: absolute;
-        top: 400px;
+        top: 0;
         left: 0;
         width: 1px;
-        height: 1px;
+        height: min(1200px, 100%);
         opacity: 0;
         pointer-events: none;
     }
 
     .scroll-to-top {
         position: fixed;
-        bottom: 24px;
-        right: 24px;
-        width: 46px;
-        height: 46px;
-        background: var(--bg-raised);
-        color: var(--text-primary);
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--radius);
-        box-shadow: 3px 3px 0 var(--shadow-color);
+        bottom: calc(20px + env(safe-area-inset-bottom));
+        right: 20px;
+        z-index: 990;
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 48px;
+        height: 48px;
+        color: var(--accent);
+        background: var(--bg-raised);
+        border: 1.5px solid var(--border-color);
+        border-radius: var(--radius);
         cursor: pointer;
-        z-index: 990;
         opacity: 0;
         visibility: hidden;
-        transform: translateY(12px);
-        transition:
-            opacity var(--transition),
-            visibility var(--transition),
-            transform var(--transition),
-            background var(--transition),
-            color var(--transition),
-            box-shadow var(--transition);
+        transition: opacity var(--transition), visibility var(--transition), background var(--transition), color var(--transition);
         -webkit-tap-highlight-color: transparent;
     }
 
     .scroll-to-top.visible {
         opacity: 1;
         visibility: visible;
-        transform: translateY(0);
-        animation: stamp-in 0.42s cubic-bezier(0.16, 1, 0.3, 1);
-    }
-
-    @keyframes stamp-in {
-        0% {
-            opacity: 0;
-            transform: translateY(12px);
-            box-shadow: 8px 8px 0 var(--shadow-color);
-        }
-        55% {
-            opacity: 1;
-            transform: translateY(-2px);
-            box-shadow: 5px 5px 0 var(--shadow-color);
-        }
-        100% {
-            opacity: 1;
-            transform: translateY(0);
-            box-shadow: 3px 3px 0 var(--shadow-color);
-        }
     }
 
     .scroll-to-top:hover {
-        background: var(--accent);
         color: var(--on-accent);
+        background: var(--accent);
         border-color: var(--accent);
-        transform: translateY(-2px);
-        box-shadow: 5px 5px 0 var(--shadow-color);
-    }
-
-    .scroll-to-top:active {
-        transform: translate(2px, 2px);
-        box-shadow: 1px 1px 0 var(--shadow-color);
     }
 
     .scroll-icon {
-        width: 18px;
-        height: 18px;
-        transition: transform var(--transition);
-    }
-
-    .scroll-to-top:hover .scroll-icon {
-        transform: translateY(-2px);
-    }
-
-    .scroll-to-top:active .scroll-icon {
-        transform: translateY(1px);
+        width: 20px;
+        height: 20px;
     }
 
     @media print {

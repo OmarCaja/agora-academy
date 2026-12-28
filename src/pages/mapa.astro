@@ -13,14 +13,12 @@ import { Icon } from "astro-icon/components";
 >
     <div class="content-section">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Mapa de conceptos" }]} />
-        <Header title="MAPA DE CONCEPTOS" />
-        <p class="intro">
-            Cada punto es una definición o un teorema, del color de su tema. Las líneas unen cada concepto con su tema y con los
-            conceptos del tema que nombra, y cada tema con los temas que usa. Pulsa un punto para abrirlo en el libro PDF o en la web; arrastra para moverte y usa la rueda o
-            pellizca para hacer zoom.
-        </p>
+        <Header
+            title="Mapa de conceptos"
+            subtitle="Cada punto es una definición o un teorema, del color de su tema, unido a los conceptos y temas que nombra. Púlsalo para abrirlo en el libro PDF o en la web."
+        />
         <SearchBox
-            placeholder="Buscar un concepto en el mapa (p. ej. rango, Bayes)..."
+            placeholder="Rango, Bayes, derivada…"
             label="Buscar un concepto en el mapa (pulsa / para enfocar)"
             countSingular="concepto"
             countPlural="conceptos"
@@ -38,7 +36,7 @@ import { Icon } from "astro-icon/components";
                 </button>
             </div>
             <div id="mapPanel" class="panel" hidden>
-                <button type="button" class="close" id="mapPanelClose" aria-label="Cerrar">×</button>
+                <button type="button" class="close" id="mapPanelClose" aria-label="Cerrar"><Icon name="ph:x" aria-hidden="true" /></button>
                 <p class="panel-where" id="mapPanelWhere"></p>
                 <p class="panel-title" id="mapPanelTitle"></p>
                 <p class="panel-links">
@@ -47,6 +45,7 @@ import { Icon } from "astro-icon/components";
                 </p>
             </div>
         </div>
+        <p class="hint">Arrastra para moverte y usa la rueda o pellizca para hacer zoom. Pulsa un tema para verlo de cerca:</p>
         <ul id="mapLegend" class="legend" aria-label="Temas"></ul>
     </div>
 </BaseLayout>
@@ -56,18 +55,16 @@ import { Icon } from "astro-icon/components";
 </script>
 
 <style>
-    .intro {
-        max-width: var(--measure);
-        color: var(--text-muted);
-        margin-bottom: var(--spacing-md);
+    .content-section :global(.search-container) {
+        max-width: 480px;
     }
 
     .map {
         position: relative;
-        height: clamp(420px, 72vh, 820px);
+        height: clamp(420px, 76vh, 860px);
         background: var(--bg-raised);
-        border: var(--border-width) solid var(--border-color);
-        box-shadow: var(--shadow-offset) var(--shadow-offset) 0 var(--shadow-color);
+        border: 1.5px solid var(--border-color);
+        border-radius: var(--radius);
         overflow: hidden;
     }
 
@@ -76,7 +73,7 @@ import { Icon } from "astro-icon/components";
     .map.is-full {
         height: 100%;
         border: none;
-        box-shadow: none;
+        border-radius: 0;
     }
 
     .map.is-full {
@@ -85,52 +82,39 @@ import { Icon } from "astro-icon/components";
         z-index: 1002; /* above GlobalNav (1001) */
     }
 
-    /* Same icon button as ScrollToTop. */
     .controls {
         position: absolute;
-        top: var(--spacing-sm);
-        right: var(--spacing-sm);
+        top: 12px;
+        right: 12px;
         display: flex;
-        flex-direction: column;
-        gap: var(--spacing-xs);
+        gap: 8px;
     }
 
+    /* Same icon button as ScrollToTop. */
     .control {
-        width: 46px;
-        height: 46px;
-        background: var(--bg-raised);
-        color: var(--text-primary);
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--radius);
-        box-shadow: 3px 3px 0 var(--shadow-color);
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 48px;
+        height: 48px;
+        color: var(--accent);
+        background: var(--bg-raised);
+        border: 1.5px solid var(--border-color);
+        border-radius: var(--radius);
         cursor: pointer;
-        transition:
-            transform var(--transition),
-            background var(--transition),
-            color var(--transition),
-            box-shadow var(--transition);
+        transition: background var(--transition), color var(--transition);
         -webkit-tap-highlight-color: transparent;
     }
 
     .control:hover {
-        background: var(--accent);
         color: var(--on-accent);
+        background: var(--accent);
         border-color: var(--accent);
-        transform: translateY(-2px);
-        box-shadow: 5px 5px 0 var(--shadow-color);
-    }
-
-    .control:active {
-        transform: translate(2px, 2px);
-        box-shadow: 1px 1px 0 var(--shadow-color);
     }
 
     .control :global(svg) {
-        width: 18px;
-        height: 18px;
+        width: 20px;
+        height: 20px;
     }
 
     .control :global(.icon-exit),
@@ -152,17 +136,17 @@ import { Icon } from "astro-icon/components";
 
     .panel {
         position: absolute;
-        left: var(--spacing-sm);
-        bottom: var(--spacing-sm);
-        max-width: min(360px, calc(100% - 2 * var(--spacing-sm)));
-        padding: var(--spacing-sm);
-        padding-right: 36px;
-        background: var(--bg-secondary);
-        border: var(--border-width) solid var(--border-color);
-        box-shadow: 3px 3px 0 var(--shadow-color);
+        left: 12px;
+        bottom: 12px;
+        width: min(380px, calc(100% - 24px));
+        padding: 14px 52px 8px 18px;
+        background: var(--bg-raised);
+        border: 1.5px solid var(--border-color);
+        border-radius: var(--radius);
     }
 
-    .panel[hidden] {
+    .panel[hidden],
+    .panel-links a[hidden] {
         display: none;
     }
 
@@ -173,62 +157,72 @@ import { Icon } from "astro-icon/components";
     .panel-where {
         font-size: var(--font-size-xs);
         color: var(--text-muted);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
     }
 
-    .panel-title {
-        margin: 4px 0 8px !important;
-        font-family: var(--font-family);
-        font-weight: 700;
+    .panel .panel-title {
+        margin-top: 2px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-2);
+        line-height: 1.2;
+        color: var(--text-primary);
     }
 
     .panel-links {
         display: flex;
         flex-wrap: wrap;
-        gap: var(--spacing-sm);
-        font-size: var(--font-size-sm);
-        font-weight: 700;
+        gap: 0 var(--spacing-sm);
     }
 
     .panel-links a {
-        color: var(--text-primary);
-        text-decoration: underline;
-        text-underline-offset: 3px;
-    }
-
-    .panel-links a[hidden] {
-        display: none;
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+        font-weight: 600;
+        color: var(--accent);
+        text-underline-offset: 4px;
     }
 
     .close {
         position: absolute;
         top: 4px;
-        right: 6px;
-        padding: 2px 8px;
-        font-size: 1.2rem;
+        right: 4px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 44px;
+        height: 44px;
         color: var(--text-primary);
         background: none;
         border: none;
         cursor: pointer;
     }
 
+    .close :global(svg) {
+        width: 18px;
+        height: 18px;
+    }
+
+    .hint {
+        margin: var(--spacing-md) 0 var(--spacing-xs);
+        color: var(--text-muted);
+    }
+
     .legend {
         list-style: none;
         display: flex;
         flex-wrap: wrap;
-        gap: 6px 14px;
-        margin: var(--spacing-md) 0 0;
-        padding: 0;
-        font-size: var(--font-size-xs);
+        gap: 0 var(--spacing-md);
+        padding-bottom: var(--spacing-xl);
     }
 
     .legend :global(button) {
         display: inline-flex;
         align-items: center;
-        gap: 6px;
-        padding: 2px 0;
+        gap: 8px;
+        min-height: 40px;
         font: inherit;
+        font-size: var(--font-size-sm);
         color: var(--text-secondary);
         background: none;
         border: none;
@@ -236,13 +230,14 @@ import { Icon } from "astro-icon/components";
     }
 
     .legend :global(button:hover) {
-        color: var(--text-primary);
+        color: var(--accent);
         text-decoration: underline;
+        text-underline-offset: 4px;
     }
 
     .legend :global(.dot) {
-        width: 10px;
-        height: 10px;
+        width: 12px;
+        height: 12px;
         border-radius: 50%;
         background: var(--c);
     }

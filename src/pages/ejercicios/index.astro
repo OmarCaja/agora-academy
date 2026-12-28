@@ -4,6 +4,8 @@ import Header from "../../components/Header.astro";
 import Breadcrumbs from "../../components/Breadcrumbs.astro";
 import SearchBox from "../../components/SearchBox.astro";
 import LinkCards from "../../components/LinkCards.astro";
+import TableOfContents from "../../components/TableOfContents.astro";
+import { slugify } from "../../utils/slugify";
 import NoResults from "../../components/NoResults.astro";
 import { discoverExercises } from "../../utils/discoverExercises";
 import { subjects } from "../../data/exercises";
@@ -16,7 +18,7 @@ const groups = subjects
             return {
                 title: level.title,
                 href: `/ejercicios/${key}/`,
-                detail: level.topics.map((topic) => topic.title).join(" · "),
+                detail: level.topics.map((topic) => topic.title).join(", "),
                 meta: `${count} ${count === 1 ? "PDF" : "PDFs"}`,
             };
         }),
@@ -29,43 +31,35 @@ const groups = subjects
     description="Ejercicios y modelos de examen en PDF, clasificados por asignatura y curso, para E.S.O. y Bachillerato."
     currentPage="ejercicios"
 >
-    <div class="content-section measure">
+    <div class="content-section">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Ejercicios" }]} />
-        <Header title="EJERCICIOS" />
-        <p class="intro">Hojas de ejercicios y modelos de examen en PDF, por asignatura y curso.</p>
-        <SearchBox
-            placeholder="Buscar cursos o temas..."
-            label="Buscar cursos o temas (pulsa / para enfocar)"
-            countSingular="curso encontrado"
-            countPlural="cursos encontrados"
-        />
+        <Header title="Ejercicios" subtitle="Hojas de ejercicios y modelos de examen en PDF, por asignatura y curso." />
 
-        {
-            groups.map((group) => (
-                <section class="group" data-search-section data-search-text={group.title}>
-                    <h2>{group.title}</h2>
-                    <LinkCards items={group.items} detailOnMobile />
-                </section>
-            ))
-        }
+        <div class="doc">
+            <aside class="doc-side" aria-label="Buscar e índice">
+                <SearchBox
+                    placeholder="Buscar curso o tema…"
+                    label="Buscar cursos o temas (pulsa / para enfocar)"
+                    countSingular="curso encontrado"
+                    countPlural="cursos encontrados"
+                />
+                <div id="tocWrapper">
+                    <TableOfContents sections={groups} noun="asignaturas" />
+                </div>
+            </aside>
 
-        <NoResults message="No se han encontrado cursos que coincidan con la búsqueda." />
+            <div class="doc-main">
+                {
+                    groups.map((group) => (
+                        <section id={slugify(group.title)} data-search-section data-search-text={group.title}>
+                            <h2>{group.title}</h2>
+                            <LinkCards items={group.items} detailOnMobile />
+                        </section>
+                    ))
+                }
+
+                <NoResults message="No se han encontrado cursos que coincidan con la búsqueda." />
+            </div>
+        </div>
     </div>
 </BaseLayout>
-
-<style>
-    .intro {
-        color: var(--text-muted);
-        margin-bottom: var(--spacing-md);
-    }
-
-    .group {
-        margin-bottom: var(--spacing-xl);
-    }
-
-    .group h2 {
-        padding-bottom: var(--spacing-xs);
-        margin-bottom: var(--spacing-md);
-        border-bottom: 2px solid var(--accent);
-    }
-</style>

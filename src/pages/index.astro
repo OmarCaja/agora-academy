@@ -3,997 +3,531 @@ import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import LevelTags from "../components/LevelTags.astro";
-import ContactItem from "../components/ContactItem.astro";
-import { discoverExercises } from "../utils/discoverExercises";
-import { subjects } from "../data/exercises";
-import fs from "node:fs";
+import TangentFigure from "../components/TangentFigure.astro";
+import { discoverAllExercises } from "../utils/discoverExercises";
+import { levelOrder, levelTitleOverrides } from "../data/exercises";
+import { sortTopics } from "../data/topics";
+import { BOOKS } from "../data/books";
 import { SITE_NAME, LEVELS, ADDRESS, PHONE, PHONE_DISPLAY, EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../data/site";
 
-// Real counts, computed at build from the actual content. Nothing here is a
-// hand-written figure that can drift away from what the site ships.
-const topics = await getCollection("topics");
-const bookCount = fs.readdirSync("public/libros").filter((f) => f.toLowerCase().endsWith(".pdf")).length;
+const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
-// Every published course, in menu order. Derived from the PDF tree, so a new
-// level shows up here without touching this page.
-const levelLinks = subjects.flatMap((subject) =>
-    Object.entries(discoverExercises(subject)).map(([key, level]) => {
-        const count = level.topics.reduce((n, topic) => n + topic.pdfs.length, 0);
-        return {
-            href: `/ejercicios/${key}/`,
-            title: level.title,
-            subject: subject.title,
-            meta: `${count} ${count === 1 ? "PDF" : "PDFs"}`,
-        };
-    }),
-);
+// Everything a course has, from the same sources as the rest of the site: the topics that declare
+// it in `levels` and the exercise pages whose key ends in it ("2-eso", "fisica-y-quimica/2-eso").
+const topics = sortTopics(await getCollection("topics"));
+const exercisePages = Object.entries(discoverAllExercises()).map(([key, level]) => ({
+    level: key.split("/").at(-1),
+    href: `/ejercicios/${key}/`,
+    subject: level.subject.toLowerCase(),
+    count: level.topics.reduce((n, topic) => n + topic.pdfs.length, 0),
+}));
+const courses = levelOrder
+    .map((level) => ({
+        title: levelTitleOverrides[level] ?? level,
+        topics: topics.filter((t) => (t.data.levels as readonly string[]).includes(level)),
+        exercises: exercisePages.filter((page) => page.level === level),
+    }))
+    .filter((course) => course.topics.length + course.exercises.length > 0);
+
+const materials = [
+    { href: "/teoria/", title: "Teoría", body: "Apuntes y fórmulas con ejemplos resueltos y gráficas.", count: plural(topics.length, "tema", "temas") },
+    { href: "/libros/", title: "Libros PDF", body: "La teoría reunida en libros para descargar e imprimir.", count: plural(BOOKS.length, "libro", "libros") },
+    { href: "/mapa/", title: "Mapa de conceptos", body: "Cómo se relacionan las definiciones y los teoremas de todos los temas.", count: "Interactivo" },
+];
 
 const reasons = [
-    {
-        icon: "ph:users-three",
-        title: "Grupos reducidos",
-        body: "para una atención personalizada",
-    },
-    {
-        icon: "ph:trend-up",
-        title: "Mejora del aprendizaje",
-        body: "con seguimiento del progreso de cada alumno",
-    },
-    {
-        icon: "ph:tree-structure",
-        title: "Razonamiento lógico",
-        body: "como base del aprendizaje",
-    },
-    {
-        icon: "ph:compass-tool",
-        title: "Pensamiento abstracto",
-        body: "aplicado a problemas reales",
-    },
+    { title: "Grupos reducidos", body: "Para una atención personalizada." },
+    { title: "Mejora del aprendizaje", body: "Con seguimiento del progreso de cada alumno." },
+    { title: "Razonamiento lógico", body: "Como base del aprendizaje." },
+    { title: "Pensamiento abstracto", body: "Aplicado a problemas reales." },
 ];
 ---
 
 <BaseLayout
-	title={`${SITE_NAME} en ${ADDRESS.city}`}
-	description={`Academia de matemáticas en ${ADDRESS.city} para ${LEVELS}. Grupos reducidos, atención personalizada y seguimiento cercano. ${ADDRESS.street}.`}
-	currentPage="index"
+    title={`${SITE_NAME} en ${ADDRESS.city}`}
+    description={`Academia de matemáticas en ${ADDRESS.city} para ${LEVELS}. Grupos reducidos, atención personalizada y seguimiento cercano. ${ADDRESS.street}.`}
+    currentPage="index"
 >
-	<div class="content-section">
-		{/* ── Hero ─────────────────────────────────────────────────── */}
-		<section class="hero">
-			<div class="hero-copy">
-				<h1 class="hero-title reveal" style="--i: 0">
-					<span class="hero-title-brand">Ágora</span>
-					<span class="hero-title-tagline">Academia de matemáticas</span>
-				</h1>
+    <section class="hero">
+        <div class="shell hero-grid">
+            <div class="hero-copy">
+                <h1>Academia de matemáticas en {ADDRESS.city}</h1>
+                <p class="hero-lede">
+                    Clases de refuerzo en grupos reducidos, con atención personalizada y
+                    seguimiento cercano del progreso de cada alumno.
+                </p>
+                <LevelTags />
+                <div class="hero-ctas">
+                    <a href="/#contacto" class="btn btn-solid">Contactar</a>
+                    <a href="#estudiar" class="btn btn-line">Material de estudio</a>
+                </div>
+            </div>
+            <TangentFigure />
+        </div>
+    </section>
 
-				<p class="hero-lede reveal" style="--i: 1">
-					Clases de refuerzo en <strong>{ADDRESS.city}</strong>, con{" "}
-					<strong>grupos reducidos</strong>, atención personalizada y
-					seguimiento cercano del progreso de cada alumno.
-				</p>
+    <section id="estudiar" class="study shell">
+        <div class="study-intro">
+            <h2>Encuentra lo que estás estudiando</h2>
+            <p>Busca un concepto o elige tu curso para ver su teoría, sus ejercicios y sus exámenes.</p>
+            {/* Same engine as /buscar, which shows the results. */}
+            <form action="/buscar/" method="get" role="search" class="finder">
+                <label class="sr-only" for="finder-input">Buscar un concepto en toda la web</label>
+                <div class="field">
+                    <Icon name="ph:magnifying-glass" aria-hidden="true" />
+                    <input type="search" id="finder-input" name="q" placeholder="Sarrus, mcd, Bayes…" autocomplete="off" />
+                    <kbd aria-hidden="true">/</kbd>
+                </div>
+                <button type="submit" class="btn btn-solid">Buscar</button>
+            </form>
+        </div>
 
-				<div class="hero-levels reveal" style="--i: 2">
-					<LevelTags />
-				</div>
+        <div class="courses">
+            {courses.map((course) => (
+                <details name="curso">
+                    <summary>
+                        <span class="course-title">{course.title}</span>
+                        <span class="meta-label">
+                            {[
+                                course.topics.length && plural(course.topics.length, "tema", "temas"),
+                                course.exercises.length && `${course.exercises.reduce((n, e) => n + e.count, 0)} PDF`,
+                            ].filter(Boolean).join(" y ")}
+                        </span>
+                        <Icon name="ph:caret-down-bold" class="caret" aria-hidden="true" />
+                    </summary>
+                    <div class="course-body">
+                        {course.exercises.length > 0 && (
+                            <div>
+                                <h3>Ejercicios y exámenes</h3>
+                                <ul>
+                                    {course.exercises.map((e) => (
+                                        <li><a href={e.href} class="link">{e.count} PDF de {e.subject}</a></li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                        {course.topics.length > 0 && (
+                            <div>
+                                <h3>Teoría</h3>
+                                <ul class="course-topics">
+                                    {course.topics.map((t) => (
+                                        <li><a href={`/teoria/${t.id}/`} class="link">{t.data.title}</a></li>
+                                    ))}
+                                </ul>
+                            </div>
+                        )}
+                    </div>
+                </details>
+            ))}
+        </div>
+    </section>
 
-				<div class="hero-ctas reveal" style="--i: 3">
-					<a href="/#contacto" class="btn btn-solid">
-						Contacto
-						<Icon name="ph:arrow-right" aria-hidden="true" />
-					</a>
-					<a href="/teoria/" class="btn btn-line">
-						Ver teoría
-						<Icon name="ph:arrow-right" aria-hidden="true" />
-					</a>
-				</div>
-			</div>
-		</section>
+    <section class="shell" aria-label="Recursos y materiales">
+        <ul class="materials">
+            {materials.map((m) => (
+                <li>
+                    <a href={m.href}>
+                        <span class="material-title">{m.title}</span>
+                        <span class="material-body">{m.body}</span>
+                        <span class="meta-label">{m.count}</span>
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </section>
 
-		{/* ── Site-wide search: same engine as /buscar ────────────── */}
-		<section class="finder" aria-labelledby="finder-title">
-			<div class="finder-intro reveal">
-				<h2 id="finder-title">Busca cualquier concepto</h2>
-				<p class="section-lead">
-					Definiciones, teoremas y procedimientos de todos los temas, con
-					enlace a la web y a la página del libro PDF.
-				</p>
-			</div>
-			<div class="finder-body reveal" style="--i: 1">
-				<form action="/buscar/" method="get" role="search" class="finder-form">
-					<label class="sr-only" for="finder-input">Buscar en toda la web</label>
-					<div class="finder-field">
-						<Icon name="ph:magnifying-glass" class="finder-icon" aria-hidden="true" />
-						<input
-							type="search"
-							id="finder-input"
-							name="q"
-							placeholder="p. ej. Sarrus, mcd…"
-							autocomplete="off"
-						/>
-						<kbd class="finder-kbd" aria-hidden="true">/</kbd>
-					</div>
-					<button type="submit" class="btn btn-solid">
-						Buscar
-						<Icon name="ph:arrow-right" aria-hidden="true" />
-					</button>
-				</form>
-				<p class="finder-examples">
-					<span class="meta-label">Prueba con</span>
-					{
-						["regla de Sarrus", "mcd", "inecuaciones", "Bayes", "derivada"].map((term) => (
-							<a href={`/buscar/?q=${encodeURIComponent(term)}`}>{term}</a>
-						))
-					}
-				</p>
-			</div>
-		</section>
+    <section class="reasons shell">
+        <h2>¿Por qué Ágora?</h2>
+        <dl>
+            {reasons.map((r) => (
+                <div>
+                    <dt>{r.title}</dt>
+                    <dd>{r.body}</dd>
+                </div>
+            ))}
+        </dl>
+    </section>
 
-		{/* ── Materials: bento, one cell per item ──────────────────── */}
-		<section class="materials">
-			<h2 class="reveal">Recursos y materiales</h2>
-			<p class="section-lead reveal" style="--i: 1">
-				Apuntes digitales, ejercicios resueltos y modelos de examen
-				clasificados por nivel.
-			</p>
-
-			<div class="bento">
-				<a href="/teoria/" class="cell cell-wide cell-accent reveal" style="--i: 2">
-					<Icon name="ph:function" class="cell-icon" aria-hidden="true" />
-					<span class="cell-title">Teoría</span>
-					<span class="cell-desc">Apuntes y fórmulas con ejemplos resueltos y gráficas.</span>
-					<span class="cell-meta meta-label">
-						{topics.length} {topics.length === 1 ? "tema" : "temas"}
-					</span>
-					<span class="cell-action">
-						Ver teoría
-						<Icon name="ph:arrow-right" aria-hidden="true" />
-					</span>
-				</a>
-
-				<a href="/libros/" class="cell reveal" style="--i: 3">
-					<Icon name="ph:books" class="cell-icon" aria-hidden="true" />
-					<span class="cell-title">Libros PDF</span>
-					<span class="cell-desc">La teoría reunida en libros para descargar e imprimir.</span>
-					<span class="cell-meta meta-label">
-						{bookCount} {bookCount === 1 ? "libro" : "libros"}
-					</span>
-					<span class="cell-action">
-						Ver libros
-						<Icon name="ph:arrow-right" aria-hidden="true" />
-					</span>
-				</a>
-			</div>
-
-			{/* Exercises: one link per published course, straight to its page. */}
-			<div class="courses reveal">
-				<div class="courses-head">
-					<h3>Ejercicios por curso</h3>
-					<a href="/ejercicios/" class="all-link">
-						Ver todos
-						<Icon name="ph:arrow-right" aria-hidden="true" />
-					</a>
-				</div>
-				<ul class="course-list">
-					{
-						levelLinks.map((level) => (
-							<li>
-								<a href={level.href} class="course">
-									<span class="course-title">{level.title}</span>
-									<span class="course-meta meta-label">
-										{level.subject} · {level.meta}
-									</span>
-									<Icon name="ph:arrow-right" class="course-arrow" aria-hidden="true" />
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</div>
-		</section>
-
-		{/* ── Reasons: offset editorial stack, no cards ────────────── */}
-		<section class="reasons">
-			<h2 class="reveal">¿Por qué Ágora?</h2>
-
-			<ol class="reason-stack">
-				{
-					reasons.map((reason, idx) => (
-						<li class="reason reveal" style={`--i: ${idx}`}>
-							<Icon
-								name={reason.icon}
-								class="reason-icon"
-								aria-hidden="true"
-							/>
-							<div class="reason-text">
-								<strong>{reason.title}</strong>
-								<span>{reason.body}</span>
-							</div>
-						</li>
-					))
-				}
-			</ol>
-		</section>
-
-		{/* ── Contact: two-column split ────────────────────────────── */}
-		<section id="contacto" class="contact">
-			<div class="contact-head reveal">
-				<h2>Contacto</h2>
-				<p>
-					Escríbenos o llámanos y te contamos cómo trabajamos.
-				</p>
-			</div>
-
-			<div class="contact-details">
-				<ContactItem label="Dirección">
-					<Icon slot="icon" name="ph:map-pin" aria-hidden="true" />
-					<address>
-						<a
-							href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ADDRESS.street}, ${ADDRESS.city}`)}`}
-							target="_blank"
-							rel="noopener noreferrer"
-							class="map-link"
-						>
-							{ADDRESS.street}.<br />
-							{ADDRESS.floor}.<br />
-							{ADDRESS.city}.
-						</a>
-					</address>
-				</ContactItem>
-
-				<ContactItem label="Teléfono">
-					<Icon slot="icon" name="ph:phone" aria-hidden="true" />
-					<a href={`tel:${PHONE}`}>{PHONE_DISPLAY}</a>
-				</ContactItem>
-
-				<ContactItem label="Email">
-					<Icon
-						slot="icon"
-						name="ph:envelope-simple"
-						aria-hidden="true"
-					/>
-					<a href={`mailto:${EMAIL}`}>{EMAIL}</a>
-				</ContactItem>
-
-				<ContactItem label="Instagram">
-					<Icon slot="icon" name="ph:instagram-logo" aria-hidden="true" />
-					<a
-						href={INSTAGRAM_URL}
-						target="_blank"
-						rel="noopener noreferrer"
-					>
-						@{INSTAGRAM_HANDLE}
-					</a>
-				</ContactItem>
-			</div>
-		</section>
-	</div>
+    <section id="contacto" class="contact">
+        <div class="shell contact-grid">
+            <div>
+                <h2>Escríbenos o llámanos y te contamos cómo trabajamos</h2>
+                <a href={`tel:${PHONE}`} class="phone">{PHONE_DISPLAY}</a>
+            </div>
+            <dl>
+                <div>
+                    <dt>Email</dt>
+                    <dd><a href={`mailto:${EMAIL}`}>{EMAIL}</a></dd>
+                </div>
+                <div>
+                    <dt>Dirección</dt>
+                    <dd>
+                        <address>
+                            <a
+                                href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${ADDRESS.street}, ${ADDRESS.city}`)}`}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                            >{ADDRESS.street}, {ADDRESS.floor}, {ADDRESS.city}</a>
+                        </address>
+                    </dd>
+                </div>
+                <div>
+                    <dt>Instagram</dt>
+                    <dd><a href={INSTAGRAM_URL} target="_blank" rel="noopener noreferrer">@{INSTAGRAM_HANDLE}</a></dd>
+                </div>
+            </dl>
+        </div>
+    </section>
 </BaseLayout>
 
 <script>
-	import "../scripts/home-finder.js";
+    import "../scripts/home-finder.js";
 </script>
 
 <style>
-	/* ===== HERO ===== */
-	.hero {
-		padding-top: var(--spacing-md);
-	}
-
-	@media (min-width: 900px) {
-		.hero {
-			padding-top: var(--spacing-xl);
-		}
-	}
-
-	/* ===== SECTION RHYTHM ===== */
-	/* Every section owns the same space and is separated from the previous one by
-	   the same 1px rule, so the page reads as evenly spaced bands. */
-	.hero,
-	.finder,
-	.materials,
-	.reasons,
-	.contact {
-		margin-bottom: 0;
-		padding-bottom: var(--spacing-xl);
-	}
-
-	.finder,
-	.materials,
-	.reasons,
-	.contact {
-		padding-top: var(--spacing-xl);
-		border-top: 1px solid var(--rule-color);
-	}
-
-	@media (min-width: 900px) {
-		.hero,
-		.finder,
-		.materials,
-		.reasons,
-		.contact {
-			padding-bottom: var(--spacing-2xl);
-		}
-
-		.finder,
-		.materials,
-		.reasons,
-		.contact {
-			padding-top: var(--spacing-2xl);
-		}
-	}
-
-	/* The search is its own band right under the hero. From 900px it splits like
-	   the hero copy reads: what it finds on the left, the field on the right, so the
-	   box gets the width for its placeholder and the example terms on one line. */
-	.finder {
-		display: grid;
-		gap: var(--spacing-md);
-	}
-
-	.finder-intro .section-lead {
-		margin-bottom: 0;
-	}
-
-	@media (max-width: 899px) {
-		/* Students search on a phone: keep the box as close to the fold as the
-		   band allows, so the lead goes and the band tightens. */
-		.finder {
-			padding-top: var(--spacing-lg);
-			gap: var(--spacing-sm);
-		}
-
-		.finder-intro .section-lead {
-			display: none;
-		}
-	}
-
-	@media (min-width: 900px) {
-		.finder {
-			grid-template-columns: 0.8fr 1.2fr;
-			align-items: center;
-			gap: var(--spacing-2xl);
-		}
-	}
-
-	.hero-title {
-		font-family: var(--font-family);
-		margin-bottom: var(--spacing-md);
-	}
-
-	.hero-title-brand {
-		display: block;
-		font-weight: 700;
-		font-size: 1.3rem;
-		letter-spacing: 3px;
-		color: var(--text-muted);
-		margin-bottom: var(--spacing-xs);
-	}
-
-	.hero-title-tagline {
-		display: block;
-		font-weight: 700;
-		font-size: var(--step-5);
-		line-height: 1.08;
-		letter-spacing: -0.035em;
-		max-width: 18ch;
-		text-wrap: balance;
-	}
-
-	.hero-lede {
-		max-width: 46ch;
-		color: var(--text-tertiary);
-		font-size: var(--step-1);
-		margin-bottom: var(--spacing-md);
-	}
-
-	.hero-lede strong {
-		color: var(--text-primary);
-	}
-
-	.hero-levels {
-		margin-bottom: var(--spacing-md);
-	}
-
-	.hero-levels :global(.levels) {
-		margin-top: 0;
-	}
-
-	.hero-ctas {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: var(--spacing-sm);
-	}
-
-	@media (min-width: 900px) {
-		.hero-levels {
-			margin-bottom: var(--spacing-lg);
-		}
-	}
-
-	/* ===== BUTTONS ===== */
-	.btn {
-		display: inline-flex;
-		align-items: center;
-		gap: 9px;
-		font-family: var(--font-family);
-		font-weight: 700;
-		font-size: var(--font-size-sm);
-		white-space: nowrap;
-		text-decoration: none;
-		padding: 13px 20px;
-		border: var(--border-width) solid var(--border-color);
-		box-shadow: 3px 3px 0 var(--shadow-color);
-		transition:
-			transform var(--transition),
-			box-shadow var(--transition),
-			background var(--transition),
-			color var(--transition);
-		-webkit-tap-highlight-color: transparent;
-	}
-
-	.btn :global(svg) {
-		width: 17px;
-		height: 17px;
-		transition: transform var(--transition);
-	}
-
-	.btn-solid {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--on-accent);
-	}
-
-	.btn-line {
-		background: transparent;
-		color: var(--text-primary);
-	}
-
-	.btn:hover {
-		transform: translate(-2px, -2px);
-		box-shadow: 5px 5px 0 var(--shadow-color);
-	}
-
-	.btn:hover :global(svg) {
-		transform: translateX(3px);
-	}
-
-	.btn:active {
-		transform: translate(1px, 1px);
-		box-shadow: 1px 1px 0 var(--shadow-color);
-	}
-
-	/* ===== SECTION LEAD ===== */
-	/* ── Site-wide search ── */
-	.finder-form {
-		display: flex;
-		flex-wrap: wrap;
-		gap: var(--spacing-sm);
-	}
-	.finder-field {
-		position: relative;
-		flex: 1 1 200px;
-		display: flex;
-		align-items: center;
-	}
-	.finder-field :global(.finder-icon) {
-		position: absolute;
-		left: 14px;
-		width: 18px;
-		height: 18px;
-		color: var(--text-muted);
-		pointer-events: none;
-	}
-	.finder-field input {
-		width: 100%;
-		padding: 13px 44px 13px 42px;
-		font-family: var(--font-family);
-		font-size: 1rem;
-		color: var(--text-primary);
-		background: var(--bg-raised);
-		border: var(--border-width) solid var(--border-color);
-		border-radius: var(--radius);
-		box-shadow: 3px 3px 0 var(--shadow-color);
-		transition: transform var(--transition), box-shadow var(--transition);
-		-webkit-appearance: none;
-		appearance: none;
-	}
-	.finder-field input::placeholder {
-		color: var(--text-muted);
-		opacity: 1;
-	}
-	.finder-field input:focus {
-		/* Same lift as buttons and cards on hover. */
-		outline: none;
-		transform: translate(-2px, -2px);
-		box-shadow: 5px 5px 0 var(--shadow-color);
-	}
-	/* The lift's transform paints the input over its icon: keep the icon on
-	   top and move it with the input. */
-	.finder-field :global(.finder-icon) {
-		z-index: 1;
-		transition: transform var(--transition);
-	}
-	.finder-field:focus-within :global(.finder-icon) {
-		transform: translate(-2px, -2px);
-	}
-	.finder-field input::-webkit-search-cancel-button {
-		-webkit-appearance: none;
-		display: none;
-	}
-	.finder-form .btn {
-		cursor: pointer;
-	}
-	@media (max-width: 599px) {
-		/* The button wrapped under the box as an orphan: make it a full-width thumb target. */
-		.finder-form .btn {
-			flex: 1 1 100%;
-			justify-content: center;
-		}
-	}
-	.finder-field.nudge {
-		animation: nudge 0.35s var(--ease);
-	}
-	@keyframes nudge {
-		20% { transform: translateX(-6px); }
-		45% { transform: translateX(5px); }
-		70% { transform: translateX(-3px); }
-		100% { transform: none; }
-	}
-	@media (prefers-reduced-motion: reduce) {
-		.finder-field.nudge {
-			animation: none;
-		}
-	}
-
-	.finder-kbd {
-		position: absolute;
-		right: 12px;
-		font-family: var(--font-family);
-		font-size: var(--font-size-xs);
-		color: var(--text-muted);
-		border: 1px solid var(--rule-color);
-		padding: 1px 7px;
-		pointer-events: none;
-	}
-	.finder-field input:focus ~ .finder-kbd,
-	.finder-field input:not(:placeholder-shown) ~ .finder-kbd {
-		display: none;
-	}
-	@media (pointer: coarse) {
-		.finder-kbd {
-			display: none;
-		}
-	}
-	.finder-field input::selection {
-		background: var(--text-primary);
-		color: var(--bg-primary);
-	}
-	.finder-form .btn:focus-visible {
-		outline: var(--border-width) solid var(--text-primary);
-		outline-offset: 3px;
-	}
-	.finder-examples {
-		display: flex;
-		flex-wrap: wrap;
-		align-items: center;
-		gap: 0 14px;
-		margin-top: var(--spacing-xs);
-		font-size: var(--font-size-sm);
-	}
-	.finder-examples .meta-label {
-		color: var(--text-muted);
-	}
-	.finder-examples a {
-		display: inline-flex;
-		align-items: center;
-		min-height: 44px;
-		color: var(--text-primary);
-		text-decoration: underline;
-		text-underline-offset: 3px;
-	}
-	.finder-examples a:hover {
-		text-decoration-thickness: 2px;
-	}
-
-	.section-lead {
-		max-width: 52ch;
-		color: var(--text-muted);
-		margin-bottom: var(--spacing-lg);
-	}
-
-	/* ===== BENTO ===== */
-	.bento {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: var(--spacing-sm);
-	}
-
-	@media (min-width: 960px) {
-		.bento {
-			grid-template-columns: repeat(3, 1fr);
-		}
-
-		.cell-wide {
-			grid-column: span 2;
-		}
-	}
-
-	.cell {
-		display: flex;
-		flex-direction: column;
-		gap: 5px;
-		min-height: 168px;
-		padding: 22px;
-		background: var(--bg-secondary);
-		border: var(--border-width) solid var(--border-color);
-		border-radius: var(--radius);
-		text-decoration: none;
-		color: var(--text-primary);
-		box-shadow: 3px 3px 0 var(--shadow-color);
-		transition:
-			transform var(--transition),
-			box-shadow var(--transition),
-			background var(--transition);
-	}
-
-	.cell:hover {
-		transform: translate(-3px, -3px);
-		box-shadow: 6px 6px 0 var(--shadow-color);
-	}
-
-	/* Entrance: each cell fades, untilts and snaps its shadow in together, in
-	   reading order, like the other .reveal components. Same per-cell delay
-	   on all three so the motion is visible instead of finishing while the
-	   cell is still at opacity 0. Hover/active zero the delay back out so
-	   interactive feedback stays instant regardless of a cell's index. */
-	.cell.reveal {
-		transition:
-			opacity 0.45s var(--ease) calc(var(--i, 0) * 70ms),
-			transform 0.4s var(--ease) calc(var(--i, 0) * 70ms),
-			box-shadow 0.4s var(--ease) calc(var(--i, 0) * 70ms),
-			background var(--transition);
-	}
-
-	.cell.reveal:hover,
-	.cell.reveal:active {
-		transition-delay: 0s;
-	}
-
-	.bento .cell:nth-child(odd) {
-		--tilt: -1.6deg;
-	}
-
-	.bento .cell:nth-child(even) {
-		--tilt: 1.3deg;
-	}
-
-	.cell.reveal.is-hidden {
-		opacity: 0;
-		transform: rotate(var(--tilt, -1.6deg)) translate(-6px, 16px);
-		box-shadow: 0 0 0 var(--shadow-color);
-	}
-
-	.cell-wide {
-		min-height: 210px;
-	}
-
-	.cell-accent {
-		background: var(--accent);
-		border-color: var(--accent);
-		color: var(--on-accent);
-	}
-
-	.cell-icon {
-		width: 30px;
-		height: 30px;
-		margin-bottom: auto;
-	}
-
-	.cell-title {
-		font-size: var(--step-2);
-		font-weight: 700;
-		letter-spacing: -0.02em;
-		line-height: 1.15;
-	}
-
-	.cell-desc {
-		font-size: var(--font-size-sm);
-		line-height: 1.45;
-		color: var(--text-muted);
-	}
-
-	.cell-accent .cell-desc {
-		color: var(--on-accent);
-		opacity: 0.88;
-	}
-
-	.cell-meta {
-		color: var(--text-muted);
-		margin-top: 4px;
-	}
-
-	.cell-accent .cell-meta {
-		color: var(--on-accent);
-		opacity: 0.88;
-	}
-
-	.cell-action {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		margin-top: auto;
-		padding-top: var(--spacing-sm);
-		font-size: var(--font-size-sm);
-		font-weight: 700;
-		color: var(--accent-strong);
-	}
-
-	.cell-accent .cell-action {
-		color: var(--on-accent);
-	}
-
-	.cell-action :global(svg) {
-		width: 15px;
-		height: 15px;
-		transition: transform var(--transition);
-	}
-
-	.cell:hover .cell-action :global(svg) {
-		transform: translateX(4px);
-	}
-
-	/* ===== COURSES ===== */
-	.courses {
-		margin-top: var(--spacing-lg);
-	}
-
-	.courses-head {
-		display: flex;
-		align-items: baseline;
-		justify-content: space-between;
-		flex-wrap: wrap;
-		gap: var(--spacing-xs) var(--spacing-md);
-		padding-bottom: var(--spacing-xs);
-		margin-bottom: var(--spacing-sm);
-		border-bottom: var(--border-width) solid var(--border-color);
-	}
-
-	.courses-head h3 {
-		margin: 0;
-		font-size: var(--step-2);
-		color: var(--text-primary);
-	}
-
-	.course-list {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: var(--spacing-xs);
-	}
-
-	@media (min-width: 640px) {
-		.course-list {
-			grid-template-columns: repeat(2, 1fr);
-			gap: var(--spacing-sm);
-		}
-	}
-
-	@media (min-width: 960px) {
-		.course-list {
-			grid-template-columns: repeat(3, 1fr);
-		}
-	}
-
-	.course {
-		display: grid;
-		grid-template-columns: 1fr auto;
-		align-items: center;
-		column-gap: var(--spacing-sm);
-		row-gap: 2px;
-		min-height: 64px;
-		padding: 12px var(--spacing-sm);
-		background: var(--bg-secondary);
-		border: var(--border-width) solid var(--border-color);
-		box-shadow: 3px 3px 0 var(--shadow-color);
-		color: var(--text-primary);
-		text-decoration: none;
-		transition:
-			transform var(--transition),
-			box-shadow var(--transition),
-			background var(--transition);
-	}
-
-	.course:hover {
-		transform: translate(-2px, -2px);
-		box-shadow: 5px 5px 0 var(--shadow-color);
-	}
-
-	.course:active {
-		transform: translate(1px, 1px);
-		box-shadow: 1px 1px 0 var(--shadow-color);
-	}
-
-	.course-title {
-		grid-column: 1;
-		font-size: var(--step-1);
-		font-weight: 700;
-		line-height: 1.3;
-	}
-
-	.course-meta {
-		grid-column: 1;
-		color: var(--text-muted);
-	}
-
-	.course :global(.course-arrow) {
-		grid-column: 2;
-		grid-row: 1 / span 2;
-		width: 18px;
-		height: 18px;
-		transition: transform var(--transition);
-	}
-
-	.course:hover :global(.course-arrow) {
-		transform: translateX(4px);
-	}
-
-	.all-link {
-		display: inline-flex;
-		align-items: center;
-		gap: 7px;
-		min-height: 44px;
-		font-size: var(--font-size-sm);
-		font-weight: 700;
-		color: var(--text-primary);
-		text-decoration: none;
-		border-bottom: 2px solid var(--accent);
-	}
-
-	.all-link :global(svg) {
-		width: 15px;
-		height: 15px;
-		transition: transform var(--transition);
-	}
-
-	.all-link:hover :global(svg) {
-		transform: translateX(4px);
-	}
-
-	/* ===== REASONS ===== */
-	.reason-stack {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: flex;
-		flex-direction: column;
-	}
-
-	.reason {
-		display: flex;
-		align-items: flex-start;
-		gap: var(--spacing-md);
-		padding: var(--spacing-md) 0;
-		border-top: 1px solid var(--rule-color);
-	}
-
-	.reason-icon {
-		width: 26px;
-		height: 26px;
-		flex-shrink: 0;
-		color: var(--accent);
-		margin-top: 3px;
-		transition:
-			opacity 0.35s var(--ease),
-			transform 0.35s var(--ease);
-		transition-delay: calc(var(--i, 0) * 90ms + 0.2s);
-	}
-
-	.reason-text {
-		display: flex;
-		flex-direction: column;
-		gap: 2px;
-	}
-
-	.reason-text strong {
-		font-size: var(--step-1);
-		letter-spacing: -0.015em;
-	}
-
-	.reason-text span {
-		color: var(--text-muted);
-		font-size: var(--font-size-sm);
-	}
-
-	/* Entrance: each row slides in along the same diagonal the desktop
-	   indent already draws, so the motion traces the stack's own edge
-	   instead of a generic straight-up fade. The icon lands a beat later,
-	   scaling down to rest like a stamp pressed into the page. */
-	.reason.reveal {
-		transition:
-			opacity 0.5s var(--ease),
-			transform 0.5s var(--ease);
-		transition-delay: calc(var(--i, 0) * 90ms);
-	}
-
-	.reason.reveal.is-hidden {
-		opacity: 0;
-		transform: translate(-24px, 14px);
-	}
-
-	.reason.reveal.is-hidden .reason-icon {
-		opacity: 0;
-		transform: scale(1.5);
-	}
-
-	/* Progressive indent gives the stack a diagonal edge instead of a
-	   four-identical-rows rhythm. Collapses flat on mobile. */
-	@media (min-width: 900px) {
-		.reason {
-			padding: var(--spacing-lg) 0;
-			gap: var(--spacing-lg);
-		}
-
-		.reason:nth-child(2) {
-			padding-left: 8%;
-		}
-
-		.reason:nth-child(3) {
-			padding-left: 16%;
-		}
-
-		.reason:nth-child(4) {
-			padding-left: 24%;
-		}
-
-		.reason-text strong {
-			font-size: var(--step-2);
-		}
-	}
-
-	/* ===== CONTACT ===== */
-	.contact {
-		display: grid;
-		grid-template-columns: 1fr;
-		gap: var(--spacing-lg);
-	}
-
-	.contact-head p {
-		max-width: 30ch;
-		color: var(--text-muted);
-		margin-bottom: 0;
-	}
-
-	@media (min-width: 900px) {
-		.contact {
-			grid-template-columns: 0.8fr 1.2fr;
-			gap: var(--spacing-2xl);
-		}
-
-		.contact-head h2 {
-			position: sticky;
-			top: 84px;
-		}
-	}
-
-	:global(.contact-item-head svg) {
-		width: 19px;
-		height: 19px;
-		color: var(--accent);
-		flex-shrink: 0;
-	}
-
-	:global(.contact-details .contact-item.reveal:nth-child(1)) {
-		transition-delay: 0s;
-	}
-
-	:global(.contact-details .contact-item.reveal:nth-child(2)) {
-		transition-delay: 90ms;
-	}
-
-	:global(.contact-details .contact-item.reveal:nth-child(3)) {
-		transition-delay: 180ms;
-	}
+    /* ===== HERO ===== */
+    .hero {
+        overflow: clip; /* the figure's squares and tangents run past its box */
+        border-bottom: 1px solid var(--rule-color);
+    }
+
+    .hero-grid {
+        display: grid;
+        gap: var(--spacing-lg);
+        padding-top: var(--spacing-lg);
+    }
+
+    /* Above the figure, whose squared paper covers the whole hero. */
+    .hero-copy {
+        position: relative;
+        z-index: 1;
+    }
+
+    h1 {
+        font-size: var(--step-5);
+        font-weight: 800;
+        line-height: 0.98;
+        letter-spacing: -0.025em;
+    }
+
+    .hero-lede {
+        max-width: 34em;
+        margin-block: var(--spacing-md) var(--spacing-sm);
+        font-size: var(--step-1);
+    }
+
+    .hero-ctas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-top: var(--spacing-md);
+    }
+
+    @media (min-width: 1000px) {
+        .hero-grid {
+            grid-template-columns: 1fr 1.05fr;
+            align-items: center;
+            gap: 56px;
+            padding-block: var(--spacing-lg);
+            min-height: min(calc(100dvh - var(--nav-h)), 780px);
+        }
+    }
+
+    /* ===== STUDY ===== */
+    .study {
+        display: grid;
+        gap: var(--spacing-lg);
+        padding-block: var(--spacing-2xl);
+    }
+
+    .finder {
+        display: flex;
+        gap: 10px;
+        margin-top: var(--spacing-md);
+    }
+
+    .finder .field {
+        flex: 1;
+    }
+
+    .courses {
+        border-top: 2px solid var(--text-primary);
+    }
+
+    details {
+        border-bottom: 1px solid var(--rule-color);
+    }
+
+    summary {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        min-height: 68px;
+        padding-inline: 4px;
+        cursor: pointer;
+        list-style: none;
+        transition: background var(--transition);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    summary::-webkit-details-marker {
+        display: none;
+    }
+
+    summary:hover {
+        background: var(--bg-secondary);
+    }
+
+    .course-title {
+        margin-right: auto;
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-2);
+        line-height: 1.2;
+    }
+
+    details[open] .course-title {
+        background: var(--marker);
+        padding-inline: 0.3em;
+        margin-left: -0.05em;
+        border-radius: 3px;
+    }
+
+    summary :global(.caret) {
+        width: 18px;
+        height: 18px;
+        flex-shrink: 0;
+        color: var(--accent);
+        transition: transform var(--transition);
+    }
+
+    details[open] :global(.caret) {
+        transform: rotate(180deg);
+    }
+
+    .course-body {
+        display: grid;
+        gap: var(--spacing-md);
+        padding: 4px 4px var(--spacing-md);
+    }
+
+    .course-body h3 {
+        font-size: var(--step-0);
+        font-weight: 600;
+        color: var(--text-muted);
+    }
+
+    .course-body ul {
+        list-style: none;
+    }
+
+    .course-body .link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+    }
+
+    @media (min-width: 640px) {
+        .course-topics {
+            columns: 2;
+            column-gap: var(--spacing-md);
+        }
+
+        .course-topics li {
+            break-inside: avoid;
+        }
+    }
+
+    @media (min-width: 1000px) {
+        .study {
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 88px;
+        }
+
+        .study-intro {
+            position: sticky;
+            top: calc(var(--nav-h) + 40px);
+            align-self: start;
+        }
+    }
+
+    /* ===== MATERIALS ===== */
+    .materials {
+        list-style: none;
+        display: grid;
+        border-block: 1px solid var(--rule-color);
+    }
+
+    .materials a {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        height: 100%;
+        padding: var(--spacing-md) 0;
+        color: var(--text-primary);
+        text-decoration: none;
+    }
+
+    .materials li + li {
+        border-top: 1px solid var(--rule-color);
+    }
+
+    .material-title {
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: var(--step-2);
+        line-height: 1.2;
+        color: var(--accent);
+    }
+
+    .materials a:hover .material-title {
+        color: var(--accent-strong);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 5px;
+    }
+
+    .material-body {
+        color: var(--text-tertiary);
+    }
+
+    @media (min-width: 760px) {
+        .materials {
+            grid-template-columns: repeat(3, 1fr);
+        }
+
+        .materials a {
+            padding: var(--spacing-lg) var(--spacing-md);
+        }
+
+        .materials .meta-label {
+            margin-top: auto;
+        }
+
+        .materials li:first-child a {
+            padding-left: 0;
+        }
+
+        .materials li + li {
+            border-top: none;
+            border-left: 1px solid var(--rule-color);
+        }
+    }
+
+    /* ===== REASONS ===== */
+    .reasons {
+        padding-block: var(--spacing-2xl);
+    }
+
+    .reasons dl {
+        display: grid;
+        gap: var(--spacing-md) var(--spacing-xl);
+    }
+
+    .reasons dt {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-2);
+        line-height: 1.25;
+    }
+
+    .reasons dd {
+        font-size: var(--step-1);
+        color: var(--text-muted);
+    }
+
+    @media (min-width: 640px) {
+        .reasons dl {
+            grid-template-columns: 1fr 1fr;
+            row-gap: var(--spacing-lg);
+        }
+    }
+
+    @media (min-width: 1000px) {
+        .reasons {
+            display: grid;
+            grid-template-columns: 0.8fr 1.2fr;
+            gap: 88px;
+        }
+    }
+
+    /* ===== CONTACT ===== */
+    .contact {
+        padding-block: var(--spacing-2xl);
+        background: var(--band);
+        color: var(--on-band);
+    }
+
+    .contact-grid {
+        display: grid;
+        gap: var(--spacing-lg);
+    }
+
+    .contact h2 {
+        max-width: 26ch;
+        font-size: var(--step-2);
+        font-weight: 500;
+        line-height: 1.3;
+        letter-spacing: 0;
+        margin-bottom: 4px;
+    }
+
+    .contact a {
+        color: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 5px;
+    }
+
+    .contact a:hover {
+        text-decoration-thickness: 3px;
+    }
+
+    .contact a:focus-visible {
+        outline-color: currentColor;
+    }
+
+    .contact .phone {
+        display: inline-block;
+        font-family: var(--font-display);
+        font-weight: 800;
+        font-size: clamp(3rem, 1.6rem + 6vw, 6rem);
+        line-height: 1.1;
+        letter-spacing: -0.02em;
+        white-space: nowrap;
+        text-decoration: none;
+    }
+
+    .contact .phone:hover {
+        text-decoration: underline;
+        text-decoration-thickness: 4px;
+        text-underline-offset: 8px;
+    }
+
+    .contact dl {
+        display: grid;
+        gap: var(--spacing-md);
+        align-content: end;
+    }
+
+    .contact dt {
+        font-size: var(--font-size-sm);
+        color: var(--on-band-soft);
+    }
+
+    .contact dd {
+        font-size: var(--step-1);
+    }
+
+    .contact dd a {
+        display: inline-block;
+        padding-block: 8px;
+    }
+
+    @media (min-width: 1000px) {
+        .contact-grid {
+            grid-template-columns: 1.4fr 1fr;
+            gap: 88px;
+        }
+    }
 </style>

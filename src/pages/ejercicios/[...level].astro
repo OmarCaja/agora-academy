@@ -32,7 +32,7 @@ const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de 
     currentPage={`ejercicios/${level}`}
     showProgressBar={true}
 >
-    <div class="content-section measure">
+    <div class="content-section">
         <Breadcrumbs
             items={[
                 { label: "Inicio", href: "/" },
@@ -41,66 +41,64 @@ const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de 
                 { label: data.title },
             ]}
         />
-        <Header title={`EJERCICIOS DE ${data.subject.toUpperCase()} ${data.title.toUpperCase()}`} />
+        <Header title={`Ejercicios de ${data.subject.toLowerCase()} de ${data.title}`} />
 
-        <SearchBox
-            placeholder="Buscar ejercicios..."
-            label="Buscar ejercicios (pulsa / para enfocar)"
-            countSingular="ejercicio encontrado"
-            countPlural="ejercicios encontrados"
-        />
+        <div class="doc">
+            <aside class="doc-side" aria-label="Buscar e índice">
+                <SearchBox
+                    placeholder="Buscar ejercicios…"
+                    label="Buscar ejercicios (pulsa / para enfocar)"
+                    countSingular="ejercicio encontrado"
+                    countPlural="ejercicios encontrados"
+                />
+                <div id="tocWrapper">
+                    <TableOfContents sections={data.topics} noun="temas" />
+                </div>
+            </aside>
 
-        <div id="tocWrapper">
-            <TableOfContents sections={data.topics} />
+            <div class="doc-main">
+                <div id="topicsContainer">
+                    {
+                        data.topics.map((topic) => (
+                            <section
+                                id={slugify(topic.title)}
+                                class="topic"
+                                data-search-section
+                                data-search-text={topic.title}
+                            >
+                                <h2>{topic.title}</h2>
+                                <PdfList pdfs={topic.pdfs} />
+                            </section>
+                        ))
+                    }
+                </div>
+
+                <NoResults message="No se han encontrado ejercicios que coincidan con la búsqueda." />
+            </div>
         </div>
-
-        <div id="topicsContainer">
-            {
-                data.topics.map((topic) => (
-                    <section
-                        id={slugify(topic.title)}
-                        class="topic-section reveal"
-                        data-search-section
-                        data-search-text={topic.title}
-                    >
-                        <div class="topic-heading">
-                            <h2>{topic.title}</h2>
-                            <span class="topic-count meta-label">
-                                {topic.pdfs.length} {topic.pdfs.length === 1 ? "ejercicio" : "ejercicios"}
-                            </span>
-                        </div>
-                        <PdfList pdfs={topic.pdfs} />
-                    </section>
-                ))
-            }
-        </div>
-
-        <NoResults message="No se han encontrado ejercicios que coincidan con la búsqueda." />
     </div>
 </BaseLayout>
 
 <style>
-    .topic-section {
-        margin-bottom: var(--spacing-xl);
+    /* Topic on the left, its sheets on the right: most topics have one or two. */
+    .doc-main .topic {
+        margin: 0;
+        padding-block: 12px;
+        border-top: 1px solid var(--rule-color);
     }
 
-    .topic-heading {
-        display: flex;
-        align-items: baseline;
-        justify-content: space-between;
-        gap: var(--spacing-sm);
-        flex-wrap: wrap;
-        padding-bottom: var(--spacing-xs);
-        margin-bottom: var(--spacing-md);
-        border-bottom: 2px solid var(--accent);
+    .topic h2 {
+        margin: 0;
+        padding-top: 12px;
+        font-size: var(--step-2);
+        line-height: 1.25;
     }
 
-    .topic-heading h2 {
-        margin-bottom: 0;
-    }
-
-    .topic-count {
-        color: var(--text-muted);
-        white-space: nowrap;
+    @media (min-width: 760px) {
+        .topic {
+            display: grid;
+            grid-template-columns: 2fr 3fr;
+            gap: var(--spacing-md);
+        }
     }
 </style>

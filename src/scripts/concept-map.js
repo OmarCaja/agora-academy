@@ -54,9 +54,11 @@ async function init() {
         .stop();
     sim.tick(120);
 
+    // Order in which labels claim their place: groups and topics before concepts.
+    const labelled = [...data.nodes].sort((a, b) => (a.type === "concept") - (b.type === "concept"));
+
     const focus = () => selected ?? hovered;
     const draw = () => {
-        const dark = isDark();
         const f = focus();
         const lit = f ? new Set([f, ...neighbours.get(f)]) : null;
         ctx.save();
@@ -68,7 +70,7 @@ async function init() {
         ctx.lineWidth = 1 / transform.k;
         for (const l of links) {
             const on = lit && (l.source === f || l.target === f);
-            ctx.strokeStyle = on ? css("--text-primary") : dark ? "rgba(242,242,242,0.13)" : "rgba(31,31,31,0.12)";
+            ctx.strokeStyle = on ? css("--text-primary") : css("--rule-color");
             ctx.globalAlpha = lit && !on ? 0.35 : 1;
             ctx.beginPath();
             ctx.moveTo(l.source.x, l.source.y);
@@ -91,7 +93,9 @@ async function init() {
         // Labels keep a constant size on screen; concepts only when zoomed in or highlighted.
         ctx.textAlign = "center";
         ctx.textBaseline = "top";
-        for (const n of data.nodes) {
+        // A label that would land on one already drawn is left out; zooming in makes room for it.
+        const placed = [];
+        for (const n of f && f !== selected ? [f, ...labelled.filter((m) => m !== f)] : labelled) {
             if (n === selected) continue;
             const show = lit ? lit.has(n) : n.type !== "concept" ? transform.k > 0.25 : transform.k > 1.6;
             if (!show) continue;
@@ -99,6 +103,10 @@ async function init() {
             ctx.globalAlpha = 1;
             ctx.font = `${n.type === "concept" ? 400 : 700} ${size}px ${font}`;
             const text = n.label.length > 42 ? `${n.label.slice(0, 40)}…` : n.label;
+            const half = ctx.measureText(text).width / 2, top = n.y + n.r;
+            const box = [n.x - half, top, n.x + half, top + size * 1.2];
+            if (placed.some((b) => box[0] < b[2] && b[0] < box[2] && box[1] < b[3] && b[1] < box[3])) continue;
+            placed.push(box);
             ctx.lineWidth = 3 / transform.k;
             ctx.strokeStyle = css("--bg-raised");
             ctx.strokeText(text, n.x, n.y + n.r + 2 / transform.k);
@@ -222,7 +230,7 @@ async function init() {
         selected = n;
         panel.hidden = !n || n.type === "group";
         if (n && n.type !== "group") {
-            $("mapPanelWhere").textContent = n.type === "topic" ? "Tema" : `${KIND[n.kind] ?? ""} · ${data.topics[n.topic]} · ${n.where}`;
+            $("mapPanelWhere").textContent = n.type === "topic" ? "Tema" : `${KIND[n.kind] ?? ""} de ${data.topics[n.topic]}, ${n.where}`;
             $("mapPanelTitle").textContent = n.label;
             const pdf = $("mapPanelPdf"), web = $("mapPanelWeb");
             pdf.hidden = !n.pdf;

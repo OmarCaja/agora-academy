@@ -5,6 +5,8 @@ import Header from "../components/Header.astro";
 import Breadcrumbs from "../components/Breadcrumbs.astro";
 import BookList from "../components/BookList.astro";
 import SearchBox from "../components/SearchBox.astro";
+import TableOfContents from "../components/TableOfContents.astro";
+import { slugify } from "../utils/slugify";
 import NoResults from "../components/NoResults.astro";
 import { BOOKS } from "../data/books";
 import { sortTopics } from "../data/topics";
@@ -84,41 +86,34 @@ const schema = {
     currentPage="libros"
     schema={schema}
 >
-    <div class="content-section measure">
+    <div class="content-section">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Libros PDF" }]} />
-        <Header title="LIBROS PDF" />
-        <p class="intro">La teoría de la web reunida en libros para descargar e imprimir.</p>
-        <SearchBox
-            placeholder="Buscar libros o conceptos (p. ej. Sarrus, Bayes)..."
-            label="Buscar libros (pulsa / para enfocar)"
-            countSingular="libro encontrado"
-            countPlural="libros encontrados"
-        />
-        {
-            groups.map((g) => (
-                <section class="group" data-search-section data-search-text={g.title}>
-                    <h2>{g.title}</h2>
-                    <BookList books={g.books} />
-                </section>
-            ))
-        }
-        <NoResults message="No se han encontrado libros que coincidan con la búsqueda." />
+        <Header title="Libros PDF" subtitle="La teoría de la web reunida en libros para descargar e imprimir." />
+
+        <div class="doc">
+            <aside class="doc-side" aria-label="Buscar e índice">
+                <SearchBox
+                    placeholder="Libro o concepto…"
+                    label="Buscar libros (pulsa / para enfocar)"
+                    countSingular="libro encontrado"
+                    countPlural="libros encontrados"
+                />
+                <div id="tocWrapper">
+                    <TableOfContents sections={groups} noun="bloques" />
+                </div>
+            </aside>
+
+            <div class="doc-main">
+                {
+                    groups.map((g) => (
+                        <section id={slugify(g.title)} data-search-section data-search-text={g.title}>
+                            <h2>{g.title}</h2>
+                            <BookList books={g.books} />
+                        </section>
+                    ))
+                }
+                <NoResults message="No se han encontrado libros que coincidan con la búsqueda." />
+            </div>
+        </div>
     </div>
 </BaseLayout>
-
-<style>
-    .intro {
-        color: var(--text-muted);
-        margin-bottom: var(--spacing-md);
-    }
-
-    .group {
-        margin-bottom: var(--spacing-xl);
-    }
-
-    .group h2 {
-        padding-bottom: var(--spacing-xs);
-        margin-bottom: var(--spacing-md);
-        border-bottom: 2px solid var(--accent);
-    }
-</style>

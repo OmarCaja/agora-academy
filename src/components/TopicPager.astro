@@ -2,7 +2,6 @@
 interface PagerItem {
     title: string;
     slug: string;
-    group?: string;
 }
 
 interface Props {
@@ -22,7 +21,6 @@ import { Icon } from "astro-icon/components";
                 {prev && (
                     <a href={`/${prev.slug}/`} class="pager-card" rel="prev">
                         <span class="pager-direction meta-label"><Icon name="ph:arrow-left" aria-hidden="true" />Tema anterior</span>
-                        {prev.group && <span class="pager-group">{prev.group}</span>}
                         <span class="pager-title">{prev.title}</span>
                     </a>
                 )}
@@ -32,7 +30,6 @@ import { Icon } from "astro-icon/components";
                 {next && (
                     <a href={`/${next.slug}/`} class="pager-card" rel="next">
                         <span class="pager-direction meta-label">Tema siguiente<Icon name="ph:arrow-right" aria-hidden="true" /></span>
-                        {next.group && <span class="pager-group">{next.group}</span>}
                         <span class="pager-title">{next.title}</span>
                     </a>
                 )}
@@ -44,75 +41,52 @@ import { Icon } from "astro-icon/components";
 <style>
     .topic-pager {
         display: grid;
-        grid-template-columns: 1fr;
-        gap: var(--spacing-md);
-        margin-top: var(--spacing-xl);
-        padding-top: var(--spacing-lg);
-        border-top: 1px dashed var(--border-color);
-    }
-
-    @media (min-width: 600px) {
-        .topic-pager {
-            grid-template-columns: repeat(2, 1fr);
-        }
-    }
-
-    .pager-col {
-        display: flex;
-    }
-
-    .pager-next {
-        justify-content: flex-end;
-    }
-
-    .pager-next .pager-card {
-        text-align: right;
-        align-items: flex-end;
+        gap: var(--spacing-sm);
+        padding-top: var(--spacing-md);
+        border-top: 1px solid var(--rule-color);
     }
 
     .pager-card {
         display: flex;
         flex-direction: column;
-        width: 100%;
-        padding: 16px;
-        background: var(--bg-secondary);
-        border: var(--border-width) solid var(--border-color);
-        border-radius: var(--radius);
+        padding-block: 8px;
+        color: var(--accent);
         text-decoration: none;
-        color: var(--text-primary);
-        box-shadow: 3px 3px 0 var(--shadow-color);
-        transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
     }
 
-    .pager-card:hover {
-        transform: translate(-3px, -3px);
-        box-shadow: 6px 6px 0 var(--shadow-color);
-        border-color: var(--accent);
+    .pager-title {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-2);
+        line-height: 1.25;
     }
 
-    .pager-direction :global(svg) {
-        width: 13px;
-        height: 13px;
+    .pager-card:hover .pager-title {
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
     }
 
     .pager-direction {
         display: inline-flex;
         align-items: center;
         gap: 6px;
-        color: var(--accent-strong);
-        margin-bottom: 4px;
     }
 
-    .pager-group {
-        font-size: var(--font-size-xs);
-        color: var(--text-muted);
-        margin-bottom: 2px;
+    .pager-direction :global(svg) {
+        width: 15px;
+        height: 15px;
     }
 
-    .pager-title {
-        font-size: var(--step-1);
-        font-weight: 700;
-        line-height: 1.3;
+    @media (min-width: 600px) {
+        .topic-pager {
+            grid-template-columns: repeat(2, 1fr);
+        }
+
+        .pager-next .pager-card {
+            align-items: flex-end;
+            text-align: right;
+        }
     }
 
     @media print {

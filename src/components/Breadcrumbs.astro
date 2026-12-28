@@ -63,7 +63,7 @@ const schema = {
 
 <style>
     .breadcrumbs-container {
-        margin-bottom: 0;
+        padding-top: var(--spacing-md);
     }
 
     .breadcrumbs-list {
@@ -118,8 +118,9 @@ const schema = {
     }
 
     .breadcrumb-link:hover {
-        color: var(--text-primary);
+        color: var(--accent);
         text-decoration: underline;
+        text-underline-offset: 4px;
     }
 
     .breadcrumb-separator {
@@ -130,7 +131,6 @@ const schema = {
 
     .breadcrumb-current {
         color: var(--text-primary);
-        font-weight: 700;
     }
 
     @media print {
