@@ -46,6 +46,7 @@ export const topicTitleOverrides: Record<string, string> = {
     "potencias-raices-logaritmos": "Potencias, raíces y logaritmos",
     "interes-simple-compuesto": "Interés simple y compuesto",
     "sistemas-ecuaciones": "Sistemas de ecuaciones",
+    "examenes": "Varios temas", // sheets that mix topics
 };
 
 // Curricular order for topics within a level, lowest first. A topic key
@@ -73,38 +74,15 @@ export const topicOrder: Record<string, number> = {
     "estadistica/unidimensional": 7,
     "estadistica/bidimensional": 8,
     "probabilidad": 9,
-    "examenes": 10,
 
     // 2º Bachillerato
     "matrices": 1,
     "sistemas-ecuaciones": 2,
     "vectores": 3,
-};
+    "programacion-lineal": 4,
 
-// Only needed when a PDF isn't named after its folder (a sheet named after
-// its folder already takes the topic title plus its number).
-export const pdfNameOverrides: Record<string, string> = {
-    // 1º Bachillerato Exámenes
-    "/ejercicios/1-bach/examenes/algebra-estadistica-1.pdf":
-        "Álgebra y estadística 1",
-    "/ejercicios/1-bach/examenes/algebra-estadistica-2.pdf":
-        "Álgebra y estadística 2",
-    "/ejercicios/1-bach/examenes/algebra-estadistica-3.pdf":
-        "Álgebra y estadística 3",
-    "/ejercicios/1-bach/examenes/algebra-estadistica-4.pdf":
-        "Álgebra y estadística 4",
-    "/ejercicios/1-bach/examenes/algebra-matematica-financiera-1.pdf":
-        "Álgebra y matemática financiera 1",
-    "/ejercicios/1-bach/examenes/complejos-funciones-derivadas-1.pdf":
-        "Números complejos, funciones y derivadas 1",
-    "/ejercicios/1-bach/examenes/complejos-funciones-derivadas-2.pdf":
-        "Números complejos, funciones y derivadas 2",
-    "/ejercicios/1-bach/examenes/funciones-limites-derivadas-1.pdf":
-        "Funciones, límites y derivadas 1",
-    "/ejercicios/1-bach/examenes/operaciones-ecuaciones-inecuaciones-1.pdf":
-        "Operaciones, ecuaciones e inecuaciones 1",
-    "/ejercicios/1-bach/examenes/operaciones-ecuaciones-inecuaciones-2.pdf":
-        "Operaciones, ecuaciones e inecuaciones 2",
+    // Sheets that mix topics, always last
+    "examenes": 99,
 };
 
 // Theory topics (file names in src/content/topics) that each sheet practises: links both pages.
@@ -162,3 +140,8 @@ export const theoryOfSheets: Record<string, string[]> = {
     "fisica-y-quimica/2-eso/cambio-de-unidades": ["unidades-notacion-cientifica"],
     "fisica-y-quimica/2-eso/la-materia": ["unidades-notacion-cientifica"],
 };
+
+// Theory topics a sheet practises: its own entry in `theoryOfSheets`, else the one of its series
+// ("matrices-3" -> "matrices"), else the one of its folder.
+export const theoryOf = (id: string): string[] =>
+    theoryOfSheets[id] ?? theoryOfSheets[id.replace(/-\d+$/, "")] ?? theoryOfSheets[id.replace(/\/[^/]+$/, "")] ?? [];

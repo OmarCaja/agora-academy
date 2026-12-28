@@ -1,10 +1,12 @@
 import fs from "node:fs";
 import path from "node:path";
 import { byRank } from "./sort";
-import { theoryOfSheets, pdfNameOverrides, topicTitleOverrides, topicOrder, levelTitleOverrides, levelOrder, subjects } from "../data/exercises";
+import { readSheet, sheetTitle } from "./sheet";
+import { theoryOf, topicTitleOverrides, topicOrder, levelTitleOverrides, levelOrder, subjects } from "../data/exercises";
 
 export interface SheetLink {
-    name: string;
+    name: string; // the title of its page: "Examen de matrices (3)"
+    isExam: boolean; // its exercises have points
     url: string; // the PDF
     id: string; // its path without extension, "2-bach/matrices/matrices-3": also its page and its source
 }
@@ -84,14 +86,9 @@ export function discoverExercises(subject = subjects[0]): Record<string, LevelDa
                         topicMap.set(topicKey, { title: topicTitle, pdfs: [] });
                     }
 
-                    // A sheet named after its own folder ("interes-simple-compuesto-1.pdf"
-                    // in interes-simple-compuesto/) takes the topic title plus its number,
-                    // so a topic override also fixes its PDFs' names.
-                    const base = entry.name.replace(/-(\d+)\.pdf$/i, "");
-                    const num = entry.name.match(/-(\d+)\.pdf$/i)?.[1];
-                    const fromTopic = num && base === relativePath.at(-1) ? `${topicTitle} ${num}` : undefined;
-                    const name = pdfNameOverrides[url] || fromTopic || formatDefaultTitle(entry.name);
-                    topicMap.get(topicKey)!.pdfs.push({ name, url, id: url.replace(/^\/ejercicios\/|\.pdf$/gi, "") });
+                    const id = url.replace(/^\/ejercicios\/|\.pdf$/gi, "");
+                    const { heading, exercises } = readSheet(id);
+                    topicMap.get(topicKey)!.pdfs.push({ name: sheetTitle(heading, path.basename(id)), isExam: exercises.some((e) => e.points), url, id });
                 }
             }
         }
@@ -108,7 +105,7 @@ export function discoverExercises(subject = subjects[0]): Record<string, LevelDa
                 .map(([key, t]) => ({
                     key,
                     title: t.title,
-                    pdfs: t.pdfs.sort((a, b) => a.name.localeCompare(b.name, "es", { numeric: true })),
+                    pdfs: t.pdfs.sort((a, b) => a.id.localeCompare(b.id, "es", { numeric: true })),
                 }))
                 .sort(byRank(
                     (t) => topicOrder[t.key],
@@ -132,11 +129,6 @@ export function discoverAllExercises(): Record<string, LevelData> {
 }
 
 export const sheetPage = (sheet: SheetLink) => `/ejercicios/${sheet.id}/`;
-
-// Theory topics a sheet practises: its own entry in `theoryOfSheets`, else the one of its series
-// ("matrices-3" -> "matrices"), else the one of its folder.
-export const theoryOf = (id: string): string[] =>
-    theoryOfSheets[id] ?? theoryOfSheets[id.replace(/-\d+$/, "")] ?? theoryOfSheets[id.replace(/\/[^/]+$/, "")] ?? [];
 
 // The sheets that practise a theory topic, by level.
 export const sheetsOf = (topic: string) =>

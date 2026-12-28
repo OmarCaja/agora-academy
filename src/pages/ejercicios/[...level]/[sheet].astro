@@ -6,9 +6,10 @@ import Header from "../../../components/Header.astro";
 import Breadcrumbs from "../../../components/Breadcrumbs.astro";
 import TableOfContents from "../../../components/TableOfContents.astro";
 import { SITE_NAME } from "../../../data/site";
-import { discoverAllExercises, theoryOf } from "../../../utils/discoverExercises";
+import { theoryOf } from "../../../data/exercises";
+import { discoverAllExercises } from "../../../utils/discoverExercises";
 import { renderFormula } from "../../../utils/math";
-import { readSheet, SHEETS_DIR, sheetTitle, sheetToHtml, type Exercise } from "../../../utils/sheet";
+import { readSheet, SHEETS_DIR, sheetToHtml, type Exercise } from "../../../utils/sheet";
 import { slugify } from "../../../utils/slugify";
 
 // One page per sheet, at the address of its PDF without ".pdf": the statements, with each solution
@@ -24,7 +25,7 @@ export function getStaticPaths() {
 
 const { link, levelKey, course, subject } = Astro.props;
 const { heading, parts, exercises } = readSheet(link.id);
-const title = sheetTitle(heading, Astro.params.sheet!);
+const { name: title, isExam } = link; // an exam is out of 10, also when it lets you choose exercises
 
 const images = import.meta.glob<{ default: ImageMetadata }>("/exercises-src/**/*.png", { eager: true });
 const html = (md: string) => sheetToHtml(md, {
@@ -38,7 +39,6 @@ const html = (md: string) => sheetToHtml(md, {
 });
 
 const exerciseTitle = (e: Exercise) => `Ejercicio ${e.number}${e.title && `: ${e.title}`}`;
-const isExam = exercises.some((e) => e.points); // an exam is out of 10, also when it lets you choose exercises
 const count = `${exercises.length} ${exercises.length === 1 ? "ejercicio" : "ejercicios"}`;
 const solved = exercises.some((e) => e.solution);
 
@@ -78,7 +78,7 @@ const schema = {
                 { label: "Inicio", href: "/" },
                 { label: "Ejercicios", href: "/ejercicios/" },
                 { label: subject === "Matemáticas" ? course : `${subject}, ${course}`, href: `/ejercicios/${levelKey}/` },
-                { label: link.name },
+                { label: title },
             ]}
         />
 

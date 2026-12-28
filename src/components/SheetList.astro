@@ -3,31 +3,53 @@ import { Icon } from "astro-icon/components";
 import { sheetPage, type SheetLink } from "../utils/discoverExercises";
 import { readSheet } from "../utils/sheet";
 
-// Exam and exercise sheets: each one opens its page, with the PDF at hand on the right.
+// Exercise sheets first, then exams: each one opens its page, with the PDF at hand on the right.
 interface Props {
     sheets: SheetLink[];
 }
 
 const { sheets } = Astro.props;
+const groups = [
+    { title: "Ejercicios", sheets: sheets.filter((s) => !s.isExam) },
+    { title: "Exámenes", sheets: sheets.filter((s) => s.isExam) },
+].filter((group) => group.sheets.length > 0);
 ---
 
-<ul class="sheet-list">
-    {sheets.map((sheet) => (
-        <li data-search-item data-search-text={sheet.name}>
-            {/* Long lists of heavy pages: loaded when touched, not when seen. */}
-            <a href={sheetPage(sheet)} class="sheet-link" data-astro-prefetch="tap">
-                <span class="sheet-name">{sheet.name}</span>
-                <span class="sheet-detail">{readSheet(sheet.id).exercises.map((e) => e.title).filter(Boolean).join(", ")}</span>
-            </a>
-            <a href={sheet.url} class="btn btn-line sheet-pdf" target="_blank" rel="noopener noreferrer" aria-label={`PDF de ${sheet.name} (se abre en una pestaña nueva)`}>
-                <Icon name="ph:file-pdf" aria-hidden="true" />
-                PDF
-            </a>
-        </li>
-    ))}
-</ul>
+{groups.map((group) => (
+    <div class="sheet-group">
+        <p class="meta-label" aria-hidden="true">{group.title}</p>
+        <ul class="sheet-list" aria-label={group.title}>
+            {group.sheets.map((sheet) => (
+                <li data-search-item data-search-text={sheet.name}>
+                    {/* Long lists of heavy pages: loaded when touched, not when seen. */}
+                    <a href={sheetPage(sheet)} class="sheet-link" data-astro-prefetch="tap">
+                        <span class="sheet-name">{sheet.name}</span>
+                        <span class="sheet-detail">{readSheet(sheet.id).exercises.map((e) => e.title).filter(Boolean).join(", ")}</span>
+                    </a>
+                    <a href={sheet.url} class="btn btn-line sheet-pdf" target="_blank" rel="noopener noreferrer" aria-label={`PDF de ${sheet.name} (se abre en una pestaña nueva)`}>
+                        <Icon name="ph:file-pdf" aria-hidden="true" />
+                        PDF
+                    </a>
+                </li>
+            ))}
+        </ul>
+    </div>
+))}
 
 <style>
+    .sheet-group {
+        padding-top: 14px;
+    }
+
+    .sheet-group .meta-label {
+        margin: 0;
+    }
+
+    /* The search hides the sheets one by one: a group with none left goes too. */
+    .sheet-group:not(:has(li:not([style*="display: none"]))) {
+        display: none;
+    }
+
     .sheet-list {
         list-style: none;
     }

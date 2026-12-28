@@ -2,14 +2,14 @@
 // Run: pnpm check
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { discoverAllExercises, formatDefaultTitle, theoryOf } from "../src/utils/discoverExercises.ts";
+import { discoverAllExercises, formatDefaultTitle } from "../src/utils/discoverExercises.ts";
 import { FIGURES, normalWithin, quadratic } from "../src/scripts/figures.js";
 import { spaceRows } from "../src/utils/math.ts";
-import { parseSheet, readSheet, sheetSource } from "../src/utils/sheet.ts";
+import { inlineToHtml, parseSheet, readSheet } from "../src/utils/sheet.ts";
 import { byRank } from "../src/utils/sort.ts";
 import { BOOKS } from "../src/data/books.ts";
 import { KINDS } from "../src/data/itemKinds.ts";
-import { levelOrder, pdfNameOverrides, subjects, theoryOfSheets, topicOrder, topicTitleOverrides } from "../src/data/exercises.ts";
+import { levelOrder, subjects, theoryOf, theoryOfSheets, topicOrder, topicTitleOverrides } from "../src/data/exercises.ts";
 
 assert.equal(formatDefaultTitle("algebra-1.pdf"), "Álgebra 1");
 assert.equal(formatDefaultTitle("numeros-enteros-2.pdf"), "Números enteros 2");
@@ -25,9 +25,6 @@ assert.deepEqual(
 
 // Every override key must point at real content, so a typo doesn't
 // silently fall back to the auto-derived title or order.
-for (const url of Object.keys(pdfNameOverrides)) {
-    assert.ok(fs.existsSync(`public${url}`), `pdfNameOverrides: no such PDF ${url}`);
-}
 for (const { url, pages, at } of BOOKS) {
     assert.ok(fs.existsSync(`public${url}`), `scripts/books.json: no such PDF ${url}`);
     assert.ok(Number.isInteger(pages) && pages > 0, `scripts/books.json: missing page count for ${url} (run pnpm books)`);
@@ -39,7 +36,7 @@ for (const key of [...Object.keys(topicTitleOverrides), ...Object.keys(topicOrde
     assert.ok(topicExists(key), `no topic folder public/ejercicios/<level>/${key}`);
 }
 
-// Sheets: every PDF has its source, which must parse (its web page is built from it), with all the
+// Sheets: every PDF has its source (discoverAllExercises reads it and throws without it), with all the
 // solutions or none, and links to theory topics that exist.
 const parsed = parseSheet("# T\n\nIntro\n### Ejercicio 1 (2,5 puntos) - Uno\ntexto\n## Bloque\n### Ejercicio 2\n---\n## Resolución\n### Solución Ejercicio 1\nfin");
 assert.deepEqual(parsed.parts, [
@@ -48,9 +45,12 @@ assert.deepEqual(parsed.parts, [
     "## Bloque",
     { number: 2, points: undefined, title: "", statement: "", solution: undefined },
 ]);
+assert.equal(
+    inlineToHtml("**En $x$:** vale 2 \\$ y $y$.", (src) => `<${src}>`),
+    '<strong>En <span style="white-space: nowrap"><x>:</span></strong> vale 2 $ y <span style="white-space: nowrap"><y>.</span>',
+);
 const sheetIds = Object.values(discoverAllExercises()).flatMap((l) => l.topics.flatMap((t) => t.pdfs.map((s) => s.id)));
 for (const id of sheetIds) {
-    assert.ok(fs.existsSync(sheetSource(id)), `sheet without source: ${sheetSource(id)}`);
     const { exercises, parts } = readSheet(id);
     assert.deepEqual(exercises.map((e) => e.number), exercises.map((_, i) => i + 1), `${id}: exercises out of order`);
     const solved = exercises.filter((e) => e.solution).length;

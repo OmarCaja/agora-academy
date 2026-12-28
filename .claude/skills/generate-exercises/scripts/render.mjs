@@ -21,9 +21,9 @@ import katex from 'katex';
 import { PDFDocument } from 'pdf-lib';
 import { fail, escapeHtml, findChrome } from '../../../../scripts/pdf.mjs';
 import { SITE_NAME, SITE_URL, ADDRESS } from '../../../../src/data/site.ts';
-import { levelTitleOverrides, subjects } from '../../../../src/data/exercises.ts';
+import { levelTitleOverrides, subjects, theoryOf } from '../../../../src/data/exercises.ts';
 import { spaceRows } from '../../../../src/utils/math.ts';
-import { sheetTitle, sheetToHtml } from '../../../../src/utils/sheet.ts';
+import { inlineToHtml, parseSheet, sheetTitle, sheetToHtml } from '../../../../src/utils/sheet.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PUBLIC_DIR = path.join(root, 'public/ejercicios');
@@ -62,33 +62,45 @@ const toHtml = (md, baseDir) => sheetToHtml(md, {
   },
 });
 
-// Recreates the Google Docs "Plantilla": A4, Arial 11pt, header with the
-// academy link on the left and the logo on the right, repeated on every page
-// (a <thead> repeats on each printed page in Chrome). Footer: creation date
-// (dd/mm/yyyy) on the left, page number on the right.
+// The site's look (DESIGN.md) on A4: one ink, Gabarito for headings and Atkinson for reading. The
+// header (academy link and logo) repeats on every page (a <thead> does in Chrome). Footer:
+// creation date (dd/mm/yyyy) on the left, page number on the right.
 function page(title, created, body) {
   const date = created.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const katexCss = pathToFileURL(path.join(root, 'node_modules/katex/dist/katex.min.css')).href;
+  const font = name => pathToFileURL(path.join(root, `node_modules/@fontsource-variable/${name}/index.css`)).href;
   const logo = pathToFileURL(path.join(root, 'public/favicon/logo.png')).href;
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <link rel="stylesheet" href="${katexCss}">
+<link rel="stylesheet" href="${font('gabarito')}">
+<link rel="stylesheet" href="${font('atkinson-hyperlegible-next')}">
 <style>
   @page { size: A4; margin: 14mm 20mm 17mm;
-    @bottom-left { content: "${date}"; font: 10pt Arial, Helvetica, sans-serif; }
-    @bottom-right { content: counter(page); font: 10pt Arial, Helvetica, sans-serif; } }
+    @bottom-left { content: "${date}"; font: 8.5pt "Atkinson Hyperlegible Next Variable", sans-serif; color: #5a5a5a; }
+    @bottom-right { content: counter(page); font: 700 10pt "Gabarito Variable", sans-serif; color: #1f1f1f; } }
   /* --gap scales the space between blocks and exercises: see the script below. */
-  body { --gap: 1; margin: 0; width: 170mm; font: 11pt/1.15 Arial, Helvetica, sans-serif; color: #000; }
-  table.layout { width: 100%; border-collapse: collapse; }
+  body { --gap: 1; margin: 0; width: 170mm; font: 11pt/1.3 "Atkinson Hyperlegible Next Variable", sans-serif; color: #1f1f1f; }
+  h1, h2, h3 { font-family: "Gabarito Variable", sans-serif; font-weight: 700; }
+  table.layout { width: 100%; table-layout: fixed; border-collapse: collapse; }
   table.layout > * > tr > td { padding: 0; }
-  .header { padding-left: 4pt; display: flex; justify-content: space-between; align-items: center; padding-bottom: 6mm; }
-  .header a { color: inherit; }
-  .header img { width: 36px; height: 36px; }
-  h1 { font-size: 24pt; margin: 6pt 0 2pt; }
-  .course { font-size: 13pt; margin: 0 0 12pt; }
-  h2 { font-size: 15pt; margin: 0 0 12pt; }
+  .header { display: flex; justify-content: space-between; align-items: center; padding-bottom: 5mm; font-size: 9pt; }
+  .header a { color: #5a5a5a; text-decoration: none; }
+  .header img { width: 30px; height: 30px; }
+  h1 { font-size: 24pt; line-height: 1.1; letter-spacing: -.015em; margin: 0 0 4pt; text-wrap: balance; }
+  .intro { margin: 0 0 10pt; color: #5a5a5a; }
+  .intro p { margin: 0 0 2pt; }
+  .course { display: flex; justify-content: space-between; }
+  h2 { font-size: 18pt; margin: 0 0 calc(var(--gap) * 10pt); }
   * + h2 { margin-top: calc(var(--gap) * 18pt); }
-  h3 { font-size: 14pt; margin: calc(var(--gap) * 16pt) 0 calc(var(--gap) * 8pt); break-after: avoid; }
+  /* An exercise's title, with its points and the link to its solution (or back) on the right. */
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 5mm; break-inside: avoid; break-after: avoid;
+    margin: calc(var(--gap) * 13pt) 0 calc(var(--gap) * 6pt); padding-top: calc(var(--gap) * 7pt); border-top: .6pt solid #c8c8c8; }
+  h3 { font-size: 13pt; line-height: 1.25; margin: 0; }
+  .aside { flex: none; font-size: 9.5pt; color: #5a5a5a; }
+  .aside a { margin-left: 3mm; }
+  .intro a, .aside a { color: #1f1f1f; text-underline-offset: 2pt; }
+  .marks { color: #5a5a5a; }
   p, ul, ol { margin: 0 0 calc(var(--gap) * 6pt); }
   ul, ol { padding-left: 20pt; }
   ul { list-style: none; padding-left: 10pt; }
@@ -99,6 +111,8 @@ function page(title, created, body) {
   .figure img { max-width: 100%; max-height: 90mm; }
   p:has(+ .display) { break-after: avoid; }
   .katex { font-size: 1.05em; }
+  /* Lines with fractions don't touch: KaTeX's boxes are shorter than what they hold. */
+  :is(p, li) > .katex .katex-base:has(.mfrac) { margin-block: .22em; }
   .page-break { break-after: page; }
   .tex-error { color: #c00; }
 </style></head>
@@ -110,29 +124,63 @@ ${body}
 <script>
   // Statements or solutions that spill a few lines onto one more page are tightened until they fit;
   // if they still don't, they keep the normal spacing.
-  const mm = document.body.offsetWidth / 170;
-  const room = (297 - 14 - 17) * mm - document.querySelector('.header').offsetHeight;
-  for (const part of document.querySelectorAll('.part')) {
-    const pages = () => part.offsetHeight / (room * 0.98); // 2 %: what page breaks waste
-    const natural = pages();
-    if (natural < 1 || natural % 1 > 0.35) continue;
-    const fits = [0.85, 0.7, 0.55, 0.45].some(gap => {
-      part.style.setProperty('--gap', gap);
-      return pages() <= Math.floor(natural);
-    });
-    if (!fits) part.style.removeProperty('--gap');
-  }
+  // Measured on load, when the fonts are in and just before Chrome prints.
+  addEventListener('load', () => {
+    // A formula wider than the page shrinks to fit: otherwise Chrome shrinks the whole sheet.
+    for (const katex of document.querySelectorAll('.katex')) {
+      const room = katex.closest('p, li, .display, h3').clientWidth;
+      const widths = [...katex.querySelectorAll(':scope > .katex-html > .katex-base')].map(base => base.getBoundingClientRect().width);
+      const width = katex.closest('.display') ? widths.reduce((a, b) => a + b, 0) : Math.max(...widths);
+      if (width > room) katex.style.fontSize = (parseFloat(getComputedStyle(katex).fontSize) * 0.99 * room / width) + 'px';
+    }
+    const mm = document.body.offsetWidth / 170;
+    const room = (297 - 14 - 17) * mm - document.querySelector('.header').offsetHeight;
+    for (const part of document.querySelectorAll('.part')) {
+      // Page breaks waste up to 8 % of the room; less is assumed when that is asking too much.
+      const pages = use => part.offsetHeight / (room * use);
+      const natural = pages(0.92);
+      if (natural < 1 || natural % 1 > 0.45) continue;
+      const fits = [0.92, 0.95, 0.98].some(use => [0.85, 0.7, 0.55, 0.45].some(gap => {
+        part.style.setProperty('--gap', gap);
+        return pages(use) <= Math.floor(natural);
+      }));
+      if (!fits) part.style.removeProperty('--gap');
+    }
+  });
 </script></body></html>`;
 }
 
-// The PDF's title (Chrome takes it from <title>; Google shows it in search
-// results): "<first # heading> (<n>) - <course>", e.g.
-// "Examen de matrices (3) - 2º Bachillerato". The first page prints both parts.
-// `rel` is the sheet's folder relative to public/ejercicios.
-function titleParts(markdown, rel, name) {
-  const parts = rel.split(path.sep);
-  const level = subjects.some(s => s.dir && s.dir === parts[0]) ? parts[1] : parts[0];
-  return [sheetTitle(markdown.match(/^# (.+)$/m)?.[1].trim() ?? name, name), levelTitleOverrides[level] ?? level];
+// The theory the sheet practises, on the site.
+function theoryLinks(id) {
+  const theory = theoryOf(id).map(slug => {
+    const { title } = JSON.parse(fs.readFileSync(path.join(root, `src/content/topics/${slug}.json`), 'utf8'));
+    return `<a href="${SITE_URL}/teoria/${slug}/">${escapeHtml(title)}</a>`;
+  });
+  return `${theory.length ? `<p>Teoría para repasar: ${theory.join(', ')}</p>` : ''}`;
+}
+
+// The statements and then, on a new page, the solutions, each exercise linked with its solution.
+function sheetBody({ parts, exercises }, title, course, id, baseDir) {
+  const head = (e, anchor, aside) => `<div class="head" id="${anchor}-${e.number}">
+<h3>Ejercicio ${e.number}${e.title && ` - ${inlineToHtml(e.title, tex)}`}</h3><span class="aside">${aside}</span></div>`;
+  // "a) (0,5p)": the marks are quieter than the letter.
+  const html = md => toHtml(md, baseDir).replace(/<strong>([a-z]\)) (\([\d,]+p\))<\/strong>/g, '<strong>$1</strong> <span class="marks">$2</span>');
+  const solved = exercises.filter(e => e.solution);
+  const statements = parts.map(p => typeof p === 'string' ? html(p) : head(p, 'ejercicio',
+    `${p.points ?? ''}${p.solution ? ` <a href="#solucion-${p.number}">Ver solución</a>` : ''}`) + html(p.statement));
+  return `<div class="part"><h1>${escapeHtml(title)}</h1>
+<div class="intro"><p class="course">${escapeHtml(course)}<a href="${SITE_URL}/ejercicios/${id}/">Ver esta hoja en la web</a></p>
+${theoryLinks(id)}</div>
+${statements.join('\n')}</div>${solved.length ? `<div class="page-break"></div>
+<div class="part"><h2>Resolución</h2>
+${solved.map(e => head(e, 'solucion', `<a href="#ejercicio-${e.number}">Volver al enunciado</a>`) + html(e.solution)).join('\n')}</div>` : ''}`;
+}
+
+// The name of the course a sheet belongs to ("2-bach/matrices/matrices-3", "fisica-y-quimica/2-eso/...").
+function courseOf(id) {
+  const [first, second] = id.split('/');
+  const level = subjects.some(s => s.dir && s.dir === first) ? second : first;
+  return levelTitleOverrides[level] ?? level;
 }
 
 function nextName(outDir, base) {
@@ -175,19 +223,17 @@ const pdfPath = path.join(outDir, name + '.pdf');
 // Rendering a sheet again keeps the date it was created.
 const loadPdf = () => PDFDocument.load(fs.readFileSync(pdfPath), { updateMetadata: false });
 const created = (rerender && fs.existsSync(pdfPath) && (await loadPdf()).getCreationDate()) || new Date();
-const [title, course] = titleParts(markdown, path.relative(PUBLIC_DIR, outDir), name);
-// The statements and the solutions, which start on a new page.
-const body = toHtml(markdown, path.dirname(source))
-  .replace(/<h1>.*?<\/h1>/, `<h1>${escapeHtml(title)}</h1>\n<p class="course">${escapeHtml(course)}</p>`)
-  .split('<div class="page-break"></div>')
-  .map(part => `<div class="part">${part}</div>`)
-  .join('<div class="page-break"></div>');
+const id = path.relative(PUBLIC_DIR, pdfPath).replace(/\.pdf$/, '').split(path.sep).join('/');
+const sheet = parseSheet(markdown);
+// Also the PDF's title, which Google shows in search results: "Examen de matrices (3) - 2º Bachillerato".
+const title = sheetTitle(sheet.heading, name), course = courseOf(id);
+const body = sheetBody(sheet, title, course, id, path.dirname(source));
 const html = page(`${title} - ${course}`, created, body);
 const htmlPath = args.html ? path.join(outDir, name + '.html') : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'agora-')), name + '.html');
 fs.writeFileSync(htmlPath, html);
 
 execFileSync(CHROME, [
-  '--headless', '--disable-gpu', '--no-pdf-header-footer', '--allow-file-access-from-files',
+  '--headless', '--disable-gpu', '--no-pdf-header-footer', '--generate-pdf-document-outline', '--allow-file-access-from-files',
   `--print-to-pdf=${pdfPath}`, pathToFileURL(htmlPath).href,
 ], { stdio: 'pipe' });
 if (!fs.existsSync(pdfPath)) fail('Chrome did not produce the PDF.');

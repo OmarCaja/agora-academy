@@ -5,7 +5,7 @@ description: Generates Ágora Academy math exams and exercise sheets (ESO and Ba
 
 # Generate Ágora exams and exercises
 
-Full flow: write the content in Markdown with LaTeX formulas → `scripts/render.mjs` turns it into HTML in the academy template (header «Ágora - Academia de matemáticas - Cuenca» + logo, footer with the creation date `dd/mm/yyyy` and page number, A4, Arial 11pt), renders the formulas with KaTeX (the site's own dependency) and prints it to PDF with headless Google Chrome → the PDF lands in `public/ejercicios/…`.
+Full flow: write the content in Markdown with LaTeX formulas → `scripts/render.mjs` turns it into HTML in the academy template (header «Ágora - Academia de matemáticas - Cuenca» + logo, footer with the creation date `dd/mm/yyyy` and page number, A4, the site's Gabarito and Atkinson fonts, links between each exercise and its solution and to the theory, PDF bookmarks), renders the formulas with KaTeX (the site's own dependency) and prints it to PDF with headless Google Chrome → the PDF lands in `public/ejercicios/…`.
 
 Everything is local: no network, no keys. Requirements: `pnpm install` done (for `katex`) and Google Chrome or Chromium installed (found automatically on macOS, Linux and Windows; override with `CHROME=/path/to/chrome`). The PDFs and their Markdown sources live only in the repo; nothing goes to Google Drive.
 
@@ -56,6 +56,7 @@ Write the document to a temporary file (in the scratchpad if there is one) follo
 - First line: the title with `# `. E.g. `# Examen de matrices` or `# Ejercicios de números enteros`. Don't write the number or the course: the script prints them («Examen de matrices (3)», «2º Bachillerato»).
 - Each exercise with `### `. Exams: `### Ejercicio N (X puntos) - Tema breve`. Exercise sheets: `### Ejercicio N - Tema breve` (no points).
 - Sub-questions as a list: `- **a) (0,75p)** statement` in exams, `- **a)** statement` in exercise sheets.
+- The points are what makes a sheet an exam: the website lists sheets with points under «Exámenes» and the rest under «Ejercicios», named by their `# ` title.
 - Exams total 10 points unless told otherwise. Use a decimal comma (0,75). `pnpm check` fails if the sub-questions don't add up to their exercise or the exam to 10; an exam that lets the student choose exercises adds up to more and needs a line of instructions under the title saying so.
 
 **Solutions**

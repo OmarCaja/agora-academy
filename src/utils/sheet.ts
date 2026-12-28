@@ -30,14 +30,19 @@ interface Renderers {
     image: (file: string, alt: string) => string;
 }
 
-// Inline: $...$ (\$ is a literal dollar) and **bold**.
+// Inline: $...$ (\$ is a literal dollar) and **bold**, which may hold formulas. The punctuation
+// after a short formula stays on its line.
 export function inlineToHtml(text: string, tex: Renderers["tex"]): string {
     return text
-        .split(/(?<!\\)\$(.+?)(?<!\\)\$/)
-        .map((p, i) => i % 2
-            ? tex(p, false)
-            : escapeHtml(p.replace(/\\\$/g, "$")).replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>"))
-        .join("");
+        .split(/(?<!\\)(\$.+?(?<!\\)\$[.,;:)?!]*)/)
+        .map((p, i) => {
+            if (i % 2 === 0) return escapeHtml(p.replace(/\\\$/g, "$"));
+            const [, formula, after] = p.match(/^\$(.+)\$([^$]*)$/)!;
+            const html = tex(formula, false) + after;
+            return after && formula.length <= 40 ? `<span style="white-space: nowrap">${html}</span>` : html;
+        })
+        .join("")
+        .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
 }
 
 // Only the subset of Markdown the skill allows: #/##/### headings, "- " and "1. " lists, $$...$$
