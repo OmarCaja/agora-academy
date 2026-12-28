@@ -89,16 +89,10 @@ export default defineConfig({
         defaultStrategy: 'viewport',
     },
     vite: {
-        css: {
-            lightningcss: {
-                // Ensure modern CSS properties like backdrop-filter are emitted for all modern browsers
-                // (without targets, LightningCSS drops the property from scoped component styles)
-                targets: {
-                    chrome: (100 << 16),
-                    firefox: (100 << 16),
-                    safari: (15 << 16),
-                },
-            },
+        build: {
+            // Lightning CSS adds the vendor prefixes these browsers need. Write only the standard
+            // property in the styles: of a hand-written prefixed pair it keeps just the last one.
+            cssTarget: ['chrome100', 'firefox100', 'safari15'],
         },
     },
 })

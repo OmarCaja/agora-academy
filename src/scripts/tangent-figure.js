@@ -1,6 +1,6 @@
 /**
- * Home page figure (components/TangentFigure.astro): the highlighted tangent follows the slider, or the
- * pointer over the drawing. f and df must match the ones the component draws the curve with.
+ * Home page figure (components/TangentFigure.astro): the highlighted tangent follows the slider.
+ * f and df must match the ones the component draws the curve with.
  */
 const f = (x) => x ** 3 / 8 - (3 * x) / 2;
 const df = (x) => (3 * x * x) / 8 - 3 / 2;
@@ -37,19 +37,11 @@ document.addEventListener("astro:page-load", () => {
         frame = done ? 0 : requestAnimationFrame(glide(now));
     };
     const move = () => {
-        // Touching the figure ends its entrance.
+        // Moving the slider ends its entrance.
         svg.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
         frame ||= requestAnimationFrame(glide(document.timeline.currentTime));
     };
 
     range.addEventListener("input", move);
-    const { x: left, width } = svg.viewBox.baseVal;
-    const follow = (e) => {
-        const box = svg.getBoundingClientRect();
-        range.value = left + ((e.clientX - box.left) / box.width) * width; // the slider clamps it
-        move();
-    };
-    svg.addEventListener("pointermove", follow);
-    svg.addEventListener("pointerdown", follow);
     draw(); // the browser may restore the slider's last position
 });
