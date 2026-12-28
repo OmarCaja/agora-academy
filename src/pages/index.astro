@@ -84,9 +84,9 @@ const reasons = [
 
         <div class="courses">
             {courses.map((course) => (
-                <details name="curso">
+                <details>
                     <summary>
-                        <span class="course-title">{course.title}</span>
+                        <span class="course-title"><span class="stroke">{course.title}</span></span>
                         <span class="meta-label">
                             {[
                                 course.topics.length && plural(course.topics.length, "tema", "temas"),
@@ -263,7 +263,7 @@ const reasons = [
         align-items: center;
         gap: var(--spacing-sm);
         min-height: 68px;
-        padding-inline: 4px;
+        padding-inline: 8px;
         cursor: pointer;
         list-style: none;
         transition: background var(--transition);
@@ -286,11 +286,9 @@ const reasons = [
         line-height: 1.2;
     }
 
-    details[open] .course-title {
-        background: var(--marker);
-        padding-inline: 0.3em;
-        margin-left: -0.05em;
-        border-radius: 3px;
+    .course-title .stroke {
+        padding: 0.05em 0.3em;
+        margin-inline: -0.3em;
     }
 
     summary :global(.caret) {
@@ -298,7 +296,7 @@ const reasons = [
         height: 18px;
         flex-shrink: 0;
         color: var(--accent);
-        transition: transform var(--transition);
+        transition: transform var(--transition-slow);
     }
 
     details[open] :global(.caret) {
@@ -308,7 +306,7 @@ const reasons = [
     .course-body {
         display: grid;
         gap: var(--spacing-md);
-        padding: 4px 4px var(--spacing-md);
+        padding: 4px 8px var(--spacing-md);
     }
 
     .course-body h3 {

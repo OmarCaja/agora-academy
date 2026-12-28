@@ -197,6 +197,17 @@ const topicSchema = {
         margin-bottom: 0;
     }
 
+    /* Arriving at one card from the search or the map: its title gets the highlighter. */
+    .property-item:target :global(h3 > span) {
+        padding: 0.05em 0.3em;
+        margin-inline: -0.3em;
+        background: linear-gradient(var(--marker) 0 0) no-repeat 0 0 / 100% 100%;
+        border-radius: 3px;
+        -webkit-box-decoration-break: clone;
+        box-decoration-break: clone;
+        animation: stroke 0.6s 0.3s var(--ease) backwards;
+    }
+
     /* The sheet: margin line, kinds on its left, text on its right. */
     @media (min-width: 760px) {
         .theory-section {

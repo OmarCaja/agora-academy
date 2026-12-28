@@ -11,8 +11,13 @@ const currentTheme = () =>
 
 const toggleTheme = () => {
     const newTheme = currentTheme() === "dark" ? "light" : "dark";
-    window.setTheme(newTheme);
     localStorage.setItem(STORAGE_KEY, newTheme);
+    if (!document.startViewTransition) return window.setTheme(newTheme);
+    // One crossfade of the whole page (styles in global.css, "PAGE CHANGES").
+    const root = document.documentElement;
+    root.classList.add("theme-switching");
+    const done = () => root.classList.remove("theme-switching");
+    document.startViewTransition(() => window.setTheme(newTheme)).finished.then(done, done);
 };
 
 const initTheme = () => {

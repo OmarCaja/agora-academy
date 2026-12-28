@@ -23,10 +23,10 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
         </a>
 
         <nav class="nav-links" aria-label="Secciones principales">
-            <a href="/teoria/" data-nav-section="/teoria">Teoría</a>
-            <a href="/ejercicios/" data-nav-section="/ejercicios">Ejercicios</a>
-            <a href="/libros/" data-nav-section="/libros">Libros PDF</a>
-            <a href="/mapa/" data-nav-section="/mapa">Mapa de conceptos</a>
+            <a href="/teoria/" data-nav-section="/teoria" class="stroke">Teoría</a>
+            <a href="/ejercicios/" data-nav-section="/ejercicios" class="stroke">Ejercicios</a>
+            <a href="/libros/" data-nav-section="/libros" class="stroke">Libros PDF</a>
+            <a href="/mapa/" data-nav-section="/mapa" class="stroke">Mapa de conceptos</a>
         </nav>
 
         <a href="/buscar/" class="nav-btn" aria-label="Buscar en toda la web" title="Buscar en toda la web">
@@ -132,18 +132,15 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
         color: var(--text-secondary);
         text-decoration: none;
         white-space: nowrap;
-        border-radius: 3px;
-        transition: background var(--transition), color var(--transition);
     }
 
     .nav-links a:hover {
         color: var(--text-primary);
-        background: var(--bg-secondary);
+        background-color: var(--bg-secondary);
     }
 
     .nav-links a[aria-current] {
         color: var(--text-primary);
-        background: var(--marker);
     }
 
     .nav-btn {
@@ -157,12 +154,16 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
         border: none;
         border-radius: var(--radius);
         cursor: pointer;
-        transition: background var(--transition);
+        transition: background var(--transition), transform 0.1s ease-out;
         -webkit-tap-highlight-color: transparent;
     }
 
     .nav-btn:hover {
         background: var(--bg-secondary);
+    }
+
+    .nav-btn:active {
+        transform: scale(0.92);
     }
 
     .nav-btn :global(svg) {
@@ -175,6 +176,8 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
     }
 
     .menu-btn {
+        display: inline-grid;
+        place-items: center;
         margin-right: -10px;
     }
 
@@ -183,15 +186,33 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
     }
 
     .nav-btn :global(.icon-sun),
-    .menu-btn :global(.icon-close),
-    .menu-btn.active :global(.icon-open),
     :global([data-theme="dark"]) .nav-btn :global(.icon-moon) {
         display: none;
     }
 
-    :global([data-theme="dark"]) .nav-btn :global(.icon-sun),
-    .menu-btn.active :global(.icon-close) {
+    :global([data-theme="dark"]) .nav-btn :global(.icon-sun) {
         display: block;
+    }
+
+    /* The list turns into the cross, both in the same place. */
+    .menu-btn :global(svg) {
+        grid-area: 1 / 1;
+        transition: transform var(--transition-slow), opacity var(--transition);
+    }
+
+    .menu-btn :global(.icon-close) {
+        opacity: 0;
+        transform: rotate(-90deg);
+    }
+
+    .menu-btn.active :global(.icon-open) {
+        opacity: 0;
+        transform: rotate(90deg);
+    }
+
+    .menu-btn.active :global(.icon-close) {
+        opacity: 1;
+        transform: none;
     }
 
     @media (min-width: 1000px) {

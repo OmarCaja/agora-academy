@@ -166,7 +166,10 @@ async function init() {
         return nodeAt(e.clientX - rect.left, e.clientY - rect.top);
     };
 
-    const zoomer = zoom().scaleExtent([0.15, 8]).on("zoom", (e) => { transform = e.transform; draw(); });
+    let anim = 0;
+    const zoomer = zoom().scaleExtent([0.15, 8])
+        .on("start", (e) => { if (e.sourceEvent) cancelAnimationFrame(anim); }) // the reader's hand stops an animated move
+        .on("zoom", (e) => { transform = e.transform; draw(); });
     const view = select(canvas);
     // The drag subject carries the node's position on screen, so e.x and e.y are canvas pixels.
     view.call(drag()
@@ -185,7 +188,6 @@ async function init() {
 
     // Animated move to a view that frames the box [x0, y0, x1, y1] (graph coordinates).
     const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
-    let anim = 0;
     const frame = ([x0, y0, x1, y1], maxK, instant = false) => {
         const pad = 40;
         const k = Math.max(0.15, Math.min((width - 2 * pad) / Math.max(x1 - x0, 1), (height - 2 * pad) / Math.max(y1 - y0, 1), maxK));
@@ -198,7 +200,7 @@ async function init() {
         const start = performance.now(), duration = 650;
         const step = (now) => {
             const t = Math.min((now - start) / duration, 1);
-            const e = 1 - Math.pow(1 - t, 3); // ease-out cubic
+            const e = t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2; // ease-in-out: it leaves and arrives gently
             set(from.k * Math.pow(to.k / from.k, e), from.x + (to.x - from.x) * e, from.y + (to.y - from.y) * e);
             if (t < 1) anim = requestAnimationFrame(step);
         };

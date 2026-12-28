@@ -43,7 +43,8 @@
 
     --radius: 8px;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
-    --transition: 0.18s var(--ease);
+    --transition: 0.18s var(--ease); /* hover, press, colour */
+    --transition-slow: 0.32s var(--ease); /* things that open, travel or get highlighted */
 
     /* Typography. Gabarito for headings and controls; Atkinson Hyperlegible for
        everything that is read, because it keeps 1, l, I, 0 and O apart. */
@@ -267,8 +268,12 @@ p {
     border: 2px solid var(--accent);
     border-radius: var(--radius);
     cursor: pointer;
-    transition: background var(--transition), color var(--transition), border-color var(--transition);
+    transition: background var(--transition), color var(--transition), border-color var(--transition), transform 0.1s ease-out;
     -webkit-tap-highlight-color: transparent;
+}
+
+.btn:active {
+    transform: scale(0.97);
 }
 
 .btn svg {
@@ -402,10 +407,114 @@ p {
 .marker {
     padding: 0.05em 0.3em;
     margin-inline: -0.3em;
-    background: var(--marker);
+    background: linear-gradient(var(--marker) 0 0) no-repeat 0 0 / 100% 100%;
     border-radius: 3px;
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
+}
+
+/* The same stroke for "you are here": drawn from left to right when the element becomes the
+   current one (nav, contents, open course). */
+.stroke {
+    background: linear-gradient(var(--marker) 0 0) no-repeat 0 0 / 0% 100%;
+    border-radius: 3px;
+    transition: background-size var(--transition-slow), background-color var(--transition), color var(--transition);
+}
+
+.stroke:is([aria-current], .active),
+details[open] > summary .stroke {
+    background-size: 100% 100%;
+}
+
+@keyframes stroke {
+    from {
+        background-size: 0% 100%;
+    }
+}
+
+/* ===== OPENING AND CLOSING ===== */
+/* <details> unfold where the browser can animate to an automatic height; elsewhere they just open. */
+@supports (interpolate-size: allow-keywords) {
+    :root {
+        interpolate-size: allow-keywords;
+    }
+
+    details::details-content {
+        height: 0;
+        opacity: 0;
+        overflow: clip;
+        overflow-clip-margin: 6px; /* focus rings */
+        transition: height var(--transition-slow), opacity var(--transition), content-visibility 0.32s allow-discrete;
+    }
+
+    details[open]::details-content {
+        height: auto;
+        opacity: 1;
+    }
+}
+
+/* ===== PAGE CHANGES ===== */
+/* The old page leaves quickly and the new one settles in. The bar stays put, and the title of the
+   link that was clicked travels to the heading of the page it opens (scripts/animations.js). */
+.global-nav {
+    view-transition-name: nav;
+}
+
+::view-transition {
+    background: var(--bg-primary);
+    pointer-events: none;
+}
+
+::view-transition-old(root) {
+    animation: fade-out 0.12s ease-in both;
+}
+
+::view-transition-new(root) {
+    animation: fade-in 0.28s 0.08s ease-out both;
+}
+
+::view-transition-old(nav) {
+    display: none;
+}
+
+::view-transition-new(nav) {
+    animation: none;
+}
+
+::view-transition-group(page-title) {
+    animation-duration: 0.36s;
+    animation-timing-function: var(--ease);
+}
+
+/* Changing the theme: one even crossfade of the whole page, bar included, instead of every
+   element changing at its own pace. */
+.theme-switching .global-nav {
+    view-transition-name: none;
+}
+
+.theme-switching,
+.theme-switching * {
+    transition: none !important;
+}
+
+.theme-switching::view-transition-old(root) {
+    animation: none;
+}
+
+.theme-switching::view-transition-new(root) {
+    animation: fade-in 0.3s ease-out both;
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+    }
+}
+
+@keyframes fade-out {
+    to {
+        opacity: 0;
+    }
 }
 
 /* ===== EASTER EGG: FALLING PI DIGITS ===== */
@@ -444,6 +553,11 @@ p {
         transition-duration: 0.001ms !important;
         transition-delay: 0ms !important;
         scroll-behavior: auto !important;
+    }
+
+    /* On its own: a browser that doesn't know the selector drops the whole rule. */
+    ::details-content {
+        transition: none !important;
     }
 }
 

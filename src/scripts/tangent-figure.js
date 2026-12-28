@@ -5,6 +5,8 @@
 const f = (x) => x ** 3 / 8 - (3 * x) / 2;
 const df = (x) => (3 * x * x) / 8 - 3 / 2;
 
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)");
+
 document.addEventListener("astro:page-load", () => {
     const figure = document.querySelector("[data-tangent-figure]");
     if (!figure) return;
@@ -14,8 +16,9 @@ document.addEventListener("astro:page-load", () => {
     const point = figure.querySelector("[data-point]");
     const slope = figure.querySelector("[data-slope]");
 
+    let a = Number(range.value); // where the point is drawn: it glides to where the slider is
+    let frame = 0;
     const draw = () => {
-        const a = Number(range.value);
         const y = (x) => -(f(a) + df(a) * (x - a));
         line.setAttribute("y1", y(-30));
         line.setAttribute("y2", y(30));
@@ -25,12 +28,26 @@ document.addEventListener("astro:page-load", () => {
         slope.textContent = (Math.round(df(a) * 100) / 100 + 0).toFixed(2).replace(".", ",").replace("-", "−");
     };
 
-    range.addEventListener("input", draw);
+    // Closes the gap to the slider by the same share per unit of time, whatever the frame rate.
+    const glide = (last) => (now) => {
+        const gap = Number(range.value) - a;
+        const done = Math.abs(gap) < 0.004 || reduceMotion.matches;
+        a = done ? Number(range.value) : a + gap * (1 - Math.exp(-(now - last) / 70));
+        draw();
+        frame = done ? 0 : requestAnimationFrame(glide(now));
+    };
+    const move = () => {
+        // Touching the figure ends its entrance.
+        svg.getAnimations({ subtree: true }).forEach((animation) => animation.finish());
+        frame ||= requestAnimationFrame(glide(document.timeline.currentTime));
+    };
+
+    range.addEventListener("input", move);
     const { x: left, width } = svg.viewBox.baseVal;
     const follow = (e) => {
         const box = svg.getBoundingClientRect();
         range.value = left + ((e.clientX - box.left) / box.width) * width; // the slider clamps it
-        draw();
+        move();
     };
     svg.addEventListener("pointermove", follow);
     svg.addEventListener("pointerdown", follow);

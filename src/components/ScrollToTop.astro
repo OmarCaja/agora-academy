@@ -84,13 +84,19 @@ import { Icon } from "astro-icon/components";
         cursor: pointer;
         opacity: 0;
         visibility: hidden;
-        transition: opacity var(--transition), visibility var(--transition), background var(--transition), color var(--transition);
+        transform: translateY(12px);
+        transition: opacity var(--transition), visibility var(--transition), transform var(--transition-slow), background var(--transition), color var(--transition);
         -webkit-tap-highlight-color: transparent;
     }
 
     .scroll-to-top.visible {
         opacity: 1;
         visibility: visible;
+        transform: none;
+    }
+
+    .scroll-to-top.visible:active {
+        transform: scale(0.92);
     }
 
     .scroll-to-top:hover {

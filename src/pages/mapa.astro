@@ -102,8 +102,12 @@ import { Icon } from "astro-icon/components";
         border: 1.5px solid var(--border-color);
         border-radius: var(--radius);
         cursor: pointer;
-        transition: background var(--transition), color var(--transition);
+        transition: background var(--transition), color var(--transition), transform 0.1s ease-out;
         -webkit-tap-highlight-color: transparent;
+    }
+
+    .control:active {
+        transform: scale(0.92);
     }
 
     .control:hover {
@@ -143,11 +147,24 @@ import { Icon } from "astro-icon/components";
         background: var(--bg-raised);
         border: 1.5px solid var(--border-color);
         border-radius: var(--radius);
+        transition: opacity var(--transition), transform var(--transition-slow), display 0.18s allow-discrete;
     }
 
     .panel[hidden],
     .panel-links a[hidden] {
         display: none;
+    }
+
+    .panel[hidden] {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    @starting-style {
+        .panel:not([hidden]) {
+            opacity: 0;
+            transform: translateY(12px);
+        }
     }
 
     .panel p {

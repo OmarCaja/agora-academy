@@ -45,3 +45,36 @@ const initAnimations = () => {
 };
 
 document.addEventListener("astro:page-load", initAnimations);
+
+// ===== PAGE CHANGES =====
+// When the clicked link holds the title of the page it opens, the text travels to that heading:
+// both get the same view-transition-name, one just before each snapshot.
+document.addEventListener("astro:before-preparation", (e) => {
+    const link = e.sourceElement;
+    // The bar and the menu have their own transitions.
+    if (!(link instanceof Element) || link.closest(".global-nav, .menu-overlay")) return;
+    const load = e.loader;
+    e.loader = async () => {
+        await load();
+        if (e.defaultPrevented || e.signal.aborted) return;
+        const heading = e.newDocument.querySelector("h1");
+        const title = heading?.textContent.trim();
+        const from = [link, ...link.querySelectorAll("*")].findLast((el) => el.textContent.trim() === title);
+        if (!from) return;
+        // A name left by a navigation that was cut short would clash with this one.
+        document.querySelectorAll("main [style*=view-transition-name]").forEach((el) => { el.style.viewTransitionName = ""; });
+        from.style.viewTransitionName = heading.style.viewTransitionName = "page-title";
+        document.addEventListener("astro:before-swap", (swap) => {
+            const clear = () => { heading.style.viewTransitionName = ""; };
+            swap.viewTransition.finished.then(clear, clear);
+        }, { once: true });
+    };
+});
+
+// A page opened at one of its sections shows it at once: smooth scrolling is for moving within a page.
+document.addEventListener("astro:before-swap", (e) => {
+    e.newDocument.documentElement.style.scrollBehavior = "auto";
+});
+document.addEventListener("astro:page-load", () => {
+    document.documentElement.style.removeProperty("scroll-behavior");
+});

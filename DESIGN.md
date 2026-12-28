@@ -78,7 +78,15 @@ With one ink, fill, line and weight do the work. Each mark has a job.
 
 ## Motion
 
-One entrance on the whole site: the tangent lines of the hero are laid down one by one. Everything else moves only as an answer to an action (a caret turning, a list unfolding, the map travelling to a concept). `prefers-reduced-motion` removes all of it.
+Motion is the marks being made. It has five jobs and nothing else moves:
+
+- **The entrance** (only one on the site): the tangent of the hero rolls along the curve, drawing it and leaving a trace at every step. After that the point glides to wherever the reader takes it.
+- **The highlighter** is drawn from left to right (`.stroke`) when something becomes current: the section in the bar and the contents, an open course, and the card a search result or the map leads to.
+- **Page changes:** the old page leaves in 0.12s and the new one settles in. The bar stays still. If the clicked link holds the title of the page it opens, the text travels to that heading (`scripts/animations.js`).
+- **Opening:** `<details>` unfold, the phone menu comes down from under the bar, the map panel rises. Closing is as quick or quicker.
+- **Pressing:** buttons give a little under the finger.
+
+The theme changes in one even crossfade of the whole page. Two durations: `--transition` (0.18s, hover and colour) and `--transition-slow` (0.32s, things that open or travel), both with `--ease`. No scroll reveals, hover lifts, loops or bounces. `prefers-reduced-motion` removes all of it, and what a browser can't animate simply happens at once.
 
 ## Rules
 

@@ -22,7 +22,8 @@ const { title, subtitle } = Astro.props;
         font-size: var(--step-4);
         line-height: 1.02;
         letter-spacing: -0.02em;
-        max-width: 20ch;
+        width: fit-content; /* the box that a clicked title travels to: see scripts/animations.js */
+        max-width: min(20ch, 100%);
     }
 
     .subtitle {
