@@ -8,6 +8,8 @@ import TableOfContents from "../../components/TableOfContents.astro";
 import TopicPager from "../../components/TopicPager.astro";
 import SearchBox from "../../components/SearchBox.astro";
 import NoResults from "../../components/NoResults.astro";
+import SheetList from "../../components/SheetList.astro";
+import { sheetsOf } from "../../utils/discoverExercises";
 import { sortTopics } from "../../data/topics";
 import { BOOKS } from "../../data/books";
 import { slugify } from "../../utils/slugify";
@@ -59,6 +61,8 @@ for (const sec of sections) {
     }
 }
 
+const practice = sheetsOf(entry.id);
+const PRACTICE_TITLE = "Ejercicios y exámenes";
 const book = BOOKS.find((b) => b.topics.includes(entry.id));
 
 const estimatedReadTime = Math.max(1, Math.ceil(totalWords / 150));
@@ -113,6 +117,7 @@ const topicSchema = {
                         Descargar en PDF
                     </a>
                 )}
+                {practice.length > 0 && <a class="btn btn-line" href={`#${slugify(PRACTICE_TITLE)}`}>Practicar con ejercicios</a>}
             </div>
         </Header>
 
@@ -125,7 +130,7 @@ const topicSchema = {
                     countPlural="resultados encontrados"
                 />
                 <div id="tocWrapper">
-                    <TableOfContents sections={sections} />
+                    <TableOfContents sections={practice.length > 0 ? [...sections, { title: PRACTICE_TITLE }] : sections} noun="apartados" />
                 </div>
             </aside>
 
@@ -161,6 +166,7 @@ const topicSchema = {
                                                 formula={item.formula}
                                                 example={item.example}
                                                 description={item.description}
+                                                figure={item.figure}
                                             />
                                         </div>
                                     ))}
@@ -171,6 +177,18 @@ const topicSchema = {
                 </div>
 
                 <NoResults message="No se han encontrado contenidos que coincidan con la búsqueda." />
+
+                {practice.length > 0 && (
+                    <section id={slugify(PRACTICE_TITLE)} class="practice">
+                        <h2>{PRACTICE_TITLE}</h2>
+                        {practice.map((level) => (
+                            <>
+                                <h3>{level.subject === "Matemáticas" ? level.title : `${level.subject}, ${level.title}`}</h3>
+                                <SheetList sheets={level.sheets} />
+                            </>
+                        ))}
+                    </section>
+                )}
 
                 <TopicPager prev={prevTopic} next={nextTopic} />
             </div>
@@ -195,6 +213,11 @@ const topicSchema = {
 
     .theory-section h2 {
         margin-bottom: 0;
+    }
+
+    .practice h3 {
+        margin-block: var(--spacing-md) 4px;
+        font-size: var(--step-1);
     }
 
     /* Arriving at one card from the search or the map: its title gets the highlighter. */

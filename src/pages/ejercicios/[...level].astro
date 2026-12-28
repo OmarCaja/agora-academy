@@ -6,7 +6,7 @@ import SearchBox from "../../components/SearchBox.astro";
 import TableOfContents from "../../components/TableOfContents.astro";
 import { discoverAllExercises } from "../../utils/discoverExercises";
 import { slugify } from "../../utils/slugify";
-import PdfList from "../../components/PdfList.astro";
+import SheetList from "../../components/SheetList.astro";
 import NoResults from "../../components/NoResults.astro";
 
 export async function getStaticPaths() {
@@ -23,7 +23,7 @@ if (!data) {
 }
 
 const topicList = new Intl.ListFormat("es").format(data.topics.map((t) => t.title.toLowerCase()));
-const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de ${data.title} en PDF para descargar gratis: ${topicList}.`;
+const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de ${data.title} con soluciones, en la web y en PDF: ${topicList}.`;
 ---
 
 <BaseLayout
@@ -41,7 +41,10 @@ const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de 
                 { label: data.title },
             ]}
         />
-        <Header title={`Ejercicios de ${data.subject.toLowerCase()} de ${data.title}`} />
+        <Header
+            title={`Ejercicios de ${data.subject.toLowerCase()} de ${data.title}`}
+            subtitle="Resuélvelos aquí, con cada solución escondida hasta que la pidas, o descárgalos en PDF."
+        />
 
         <div class="doc">
             <aside class="doc-side" aria-label="Buscar e índice">
@@ -67,7 +70,7 @@ const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de 
                                 data-search-text={topic.title}
                             >
                                 <h2>{topic.title}</h2>
-                                <PdfList pdfs={topic.pdfs} />
+                                <SheetList sheets={topic.pdfs} />
                             </section>
                         ))
                     }
@@ -80,7 +83,7 @@ const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de 
 </BaseLayout>
 
 <style>
-    /* Topic on the left, its sheets on the right: most topics have one or two. */
+    /* Topic on the left, its sheets on the right. */
     .doc-main .topic {
         margin: 0;
         padding-block: 12px;

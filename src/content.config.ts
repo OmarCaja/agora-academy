@@ -4,6 +4,7 @@ import { glob } from 'astro/loaders';
 
 import { KINDS } from './data/itemKinds';
 import { levelOrder } from './data/exercises';
+import { FIGURES } from './scripts/figures';
 
 const topics = defineCollection({
     loader: glob({ pattern: "**/*.json", base: "./src/content/topics" }),
@@ -22,7 +23,9 @@ const topics = defineCollection({
                 kind: z.enum(KINDS),
                 formula: z.string().optional(),
                 example: z.string().optional(),
-                description: z.string().optional()
+                description: z.string().optional(),
+                // Interactive figure (src/scripts/figures.js), shown on the web instead of the card's image.
+                figure: z.enum(Object.keys(FIGURES) as [keyof typeof FIGURES]).optional()
             }))
         })),
         // Hand-written key points and formulas, printed in the «Resumen» at the end of each book PDF.

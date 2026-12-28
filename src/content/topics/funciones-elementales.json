@@ -17,6 +17,7 @@
                 },
                 {
                     "title": "Función cuadrática",
+                    "figure": "parabola",
                     "description": "Una función <strong>cuadrática</strong> es una función de la forma $f(x) = ax^2 + bx + c$ con $a \\neq 0$. Su gráfica es una <strong>parábola</strong> con eje vertical y <strong>vértice</strong> en $x_v = -\\dfrac{b}{2a}$. Si $a > 0$ tiene forma de U (el vértice es el mínimo) y si $a < 0$ de montaña (el vértice es el máximo).<br><br><strong>Dominio:</strong> $\\mathbb{R}$. <strong>Recorrido:</strong> $[f(x_v), +\\infty)$ si $a > 0$ y $(-\\infty, f(x_v)]$ si $a < 0$.",
                     "example": "Consideremos $f(x) = x^2 - 4x + 3$. Su vértice está en $x_v = \\frac{4}{2} = 2$. Evaluando, obtenemos $f(2) = -1$. <br><br><figure style='margin:0;text-align:center'><img src='/ejemplos/funciones-elementales/cuadratica.png' alt='Función cuadrática' width='677' height='707' loading='lazy' decoding='async' style='max-width:300px; height:auto;'><figcaption style='font-size:0.85em;color:var(--text-muted);margin-top:4px'>Gráfica de $f(x)=x^2-4x+3$</figcaption></figure>",
                     "kind": "definicion",

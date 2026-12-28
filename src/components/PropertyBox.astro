@@ -1,5 +1,7 @@
 ---
 import { KIND_LABELS, type Kind } from "../data/itemKinds";
+import MathFigure from "./MathFigure.astro";
+import type { FIGURES } from "../scripts/figures";
 
 interface Props {
     title: string;
@@ -7,14 +9,18 @@ interface Props {
     formula?: string;
     example?: string;
     description?: string;
+    figure?: keyof typeof FIGURES;
 }
 
-const { title, kind, formula, example, description } = Astro.props;
+const { title, kind, formula, example, description, figure } = Astro.props;
 
 import { renderMath } from "../utils/math";
 
-const processedFormula = formula ? renderMath(formula) : undefined;
-const processedExample = example ? renderMath(example) : undefined;
+// The image of a card with an interactive figure is for the book PDF: here the figure takes its place.
+const still = (html: string) => (figure ? html.replace(/(<br>\s*)*(<figure.*?<\/figure>|<img[^>]*>)/g, "") : html);
+
+const processedFormula = formula ? renderMath(still(formula)) : undefined;
+const processedExample = example ? renderMath(still(example)) : undefined;
 const processedDescription = description ? renderMath(description) : undefined;
 const processedTitle = renderMath(title);
 ---
@@ -38,6 +44,8 @@ const processedTitle = renderMath(title);
             </div>
         )
     }
+
+    {figure && <MathFigure name={figure} />}
 
     {
         processedExample && (

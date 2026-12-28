@@ -8,7 +8,7 @@ import { discoverAllExercises } from "../utils/discoverExercises";
 import { levelOrder, levelTitleOverrides } from "../data/exercises";
 import { sortTopics } from "../data/topics";
 import { BOOKS } from "../data/books";
-import { SITE_NAME, LEVELS, ADDRESS, PHONE, PHONE_DISPLAY, EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../data/site";
+import { SITE_NAME, LEVELS, ADDRESS, PHONE, PHONE_DISPLAY, WHATSAPP_URL, EMAIL, INSTAGRAM_HANDLE, INSTAGRAM_URL } from "../data/site";
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -153,6 +153,10 @@ const reasons = [
             <div>
                 <h2>Escríbenos o llámanos y te contamos cómo trabajamos</h2>
                 <a href={`tel:${PHONE}`} class="phone">{PHONE_DISPLAY}</a>
+                <a href={WHATSAPP_URL} class="btn whatsapp" target="_blank" rel="noopener noreferrer">
+                    <Icon name="ph:whatsapp-logo" aria-hidden="true" />
+                    Escribir por WhatsApp
+                </a>
             </div>
             <dl>
                 <div>
@@ -500,6 +504,21 @@ const reasons = [
         text-decoration: underline;
         text-decoration-thickness: 4px;
         text-underline-offset: 8px;
+    }
+
+    .contact .whatsapp {
+        display: flex;
+        width: fit-content;
+        margin-top: var(--spacing-sm);
+        background: var(--on-band);
+        border-color: var(--on-band);
+        color: var(--band);
+        text-decoration: none;
+    }
+
+    .contact .whatsapp:hover {
+        background: var(--on-band-soft);
+        border-color: var(--on-band-soft);
     }
 
     .contact dl {

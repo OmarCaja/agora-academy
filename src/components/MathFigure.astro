@@ -1,0 +1,280 @@
+---
+// Interactive figure of a theory card. Complete without JavaScript: math-figure.js only moves it.
+import { FIGURES, num } from "../scripts/figures";
+
+interface Props {
+    name: keyof typeof FIGURES;
+}
+
+type Mark = [string, Record<string, string | number>, string?];
+interface Slider { name: string; title?: string; min: number; max: number; step: number; value: number; unit?: string }
+
+const { name } = Astro.props;
+const figure = FIGURES[name] as unknown as {
+    alt: string;
+    box: number[];
+    grid?: number;
+    yAxis?: boolean;
+    sliders: Slider[];
+    still: Mark[];
+    marks: (values: Record<string, number>) => Mark[];
+    readings: (values: Record<string, number>) => [string, string][];
+    follow?: unknown;
+};
+const { box, grid = 1, yAxis = true, sliders, still } = figure;
+const [x, y, width, height] = box;
+const start = Object.fromEntries(sliders.map((s) => [s.name, s.value]));
+---
+
+<figure class="math-figure" data-math-figure={name}>
+    <svg
+        viewBox={box.join(" ")}
+        style={`aspect-ratio:${width}/${height};--unit:${width / 100}px`}
+        class:list={{ draggable: figure.follow }}
+        role="img"
+        aria-label={figure.alt}
+    >
+        <defs>
+            <pattern id={`grid-${name}`} width={grid} height={grid} patternUnits="userSpaceOnUse">
+                <path d={`M${grid} 0H0V${grid}`} class="square"></path>
+            </pattern>
+        </defs>
+        <rect {x} {y} {width} {height} fill={`url(#grid-${name})`}></rect>
+        <line class="axis" x1={x} y1="0" x2={x + width} y2="0"></line>
+        {yAxis && <line class="axis" x1="0" y1={y} x2="0" y2={y + height}></line>}
+        <g>{still.map(([Tag, attrs, text]) => <Tag {...attrs}>{text}</Tag>)}</g>
+        <g data-marks>{figure.marks(start).map(([Tag, attrs, text]) => <Tag {...attrs}>{text}</Tag>)}</g>
+    </svg>
+    <figcaption>
+        <div class="sliders">
+            {sliders.map((s, i) => (
+                <div class="slider">
+                    <label for={`${name}-${i}`} class:list={{ variable: !s.title }}>{s.title ?? s.name}</label>
+                    <output for={`${name}-${i}`}>{num(s.value)}{s.unit}</output>
+                    <input type="range" id={`${name}-${i}`} name={s.name} min={s.min} max={s.max} step={s.step} value={s.value} />
+                </div>
+            ))}
+        </div>
+        <dl>
+            {figure.readings(start).map(([label, value]) => (
+                <div data-reading>
+                    <dt>{label}</dt>
+                    <dd>{value}</dd>
+                </div>
+            ))}
+        </dl>
+    </figcaption>
+</figure>
+
+<script>
+    import "../scripts/math-figure.js";
+</script>
+
+<style>
+    .math-figure {
+        display: grid;
+        margin-block: var(--spacing-sm);
+        border: 1.5px solid var(--border-color);
+        border-radius: var(--radius);
+        overflow: hidden;
+    }
+
+    svg {
+        display: block;
+        width: 100%;
+        max-height: 420px;
+        background: var(--bg-primary);
+        touch-action: pan-y;
+        user-select: none;
+        -webkit-user-select: none;
+    }
+
+    .draggable {
+        cursor: grab;
+    }
+
+    .draggable:active {
+        cursor: grabbing;
+    }
+
+    /* The marks are written by figures.js, so they carry no scope of their own. */
+    svg :global(*) {
+        vector-effect: non-scaling-stroke;
+    }
+
+    .square {
+        fill: none;
+        stroke: var(--grid);
+        stroke-width: 1px;
+    }
+
+    .axis {
+        stroke: var(--text-primary);
+        stroke-width: 1.25px;
+        opacity: 0.55;
+    }
+
+    svg :global(:is(.curve, .outline, .thin, .strong, .secant, .dashed)) {
+        fill: none;
+        stroke: var(--accent);
+        stroke-width: 1.5px;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    svg :global(.curve) {
+        stroke-width: 3.5px;
+    }
+
+    svg :global(.outline) {
+        stroke-width: 2px;
+    }
+
+    svg :global(.secant) {
+        stroke-width: 2.5px;
+    }
+
+    svg :global(.strong) {
+        stroke-width: 5px;
+        stroke-linecap: butt;
+    }
+
+    svg :global(.strong.dashes) {
+        stroke-dasharray: 7 4;
+    }
+
+    svg :global(.dashed) {
+        stroke-dasharray: 5 5;
+        opacity: 0.7;
+    }
+
+    svg :global(.area) {
+        fill: var(--accent);
+        opacity: 0.2;
+    }
+
+    svg :global(.point) {
+        fill: var(--accent);
+        stroke: var(--bg-primary);
+        stroke-width: 2.5px;
+    }
+
+    svg :global(.hollow) {
+        fill: var(--bg-primary);
+        stroke: var(--accent);
+        stroke-width: 2.5px;
+    }
+
+    svg :global(text) {
+        font-size: calc(var(--unit) * 3.4);
+        fill: var(--text-muted);
+    }
+
+    /* Names are set in KaTeX's fonts, as in the formulas (in the text face, α looks like an a), with
+       a halo of paper so that a line behind doesn't cross them out. */
+    svg :global(.name) {
+        font-family: KaTeX_Main, KaTeX_Math, serif;
+        font-size: calc(var(--unit) * 5.4);
+        fill: var(--text-primary);
+        paint-order: stroke;
+        stroke: var(--bg-primary);
+        stroke-width: 6px;
+        stroke-linejoin: round;
+    }
+
+    svg :global(.variable),
+    label.variable {
+        font-family: KaTeX_Math, serif;
+        font-style: italic;
+    }
+
+    figcaption {
+        display: grid;
+        gap: var(--spacing-sm);
+        align-content: center;
+        padding: 16px 18px;
+        background: var(--bg-raised);
+        border-top: 1px solid var(--rule-color);
+        font-size: var(--font-size-sm);
+    }
+
+    .sliders {
+        display: grid;
+        gap: 6px;
+    }
+
+    .slider {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        align-items: baseline;
+        gap: 0 12px;
+    }
+
+    label {
+        font-weight: 600;
+        color: var(--text-primary);
+    }
+
+    label.variable {
+        font-size: 1.35rem;
+        font-weight: 400;
+        line-height: 1;
+    }
+
+    output {
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+    }
+
+    input {
+        grid-column: 1 / -1;
+        width: 100%;
+        height: 32px;
+        margin: 0;
+        accent-color: var(--accent);
+        cursor: ew-resize;
+    }
+
+    dl {
+        display: grid;
+        gap: 10px;
+        margin: 0;
+    }
+
+    dt {
+        color: var(--text-muted);
+        line-height: 1.35;
+    }
+
+    dd {
+        margin: 0;
+        font-family: var(--font-display);
+        font-weight: 700;
+        font-size: var(--step-1);
+        line-height: 1.25;
+        font-variant-numeric: tabular-nums;
+        color: var(--text-primary);
+    }
+
+    /* Drawing and controls side by side when both fit. */
+    @media (min-width: 760px) {
+        .math-figure {
+            grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+        }
+
+        svg {
+            height: 100%;
+        }
+
+        figcaption {
+            border-top: none;
+            border-left: 1px solid var(--rule-color);
+        }
+    }
+
+    @media print {
+        .sliders {
+            display: none;
+        }
+    }
+</style>

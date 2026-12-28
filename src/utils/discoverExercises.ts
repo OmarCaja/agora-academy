@@ -1,17 +1,17 @@
 import fs from "node:fs";
 import path from "node:path";
 import { byRank } from "./sort";
-import { pdfNameOverrides, topicTitleOverrides, topicOrder, levelTitleOverrides, levelOrder, subjects } from "../data/exercises";
+import { theoryOfSheets, pdfNameOverrides, topicTitleOverrides, topicOrder, levelTitleOverrides, levelOrder, subjects } from "../data/exercises";
 
-export interface PdfLink {
+export interface SheetLink {
     name: string;
-    url: string;
-    detail?: string;
+    url: string; // the PDF
+    id: string; // its path without extension, "2-bach/matrices/matrices-3": also its page and its source
 }
 
 export interface Topic {
     title: string;
-    pdfs: PdfLink[];
+    pdfs: SheetLink[];
 }
 
 export interface LevelData {
@@ -62,7 +62,7 @@ export function discoverExercises(subject = subjects[0]): Record<string, LevelDa
 
     for (const level of levelDirs) {
         const levelPath = path.join(fullBaseDir, level);
-        const topicMap = new Map<string, { title: string; pdfs: PdfLink[] }>();
+        const topicMap = new Map<string, { title: string; pdfs: SheetLink[] }>();
 
         function scanDir(dirPath: string, relativePath: string[]) {
             const entries = fs.readdirSync(dirPath, { withFileTypes: true });
@@ -90,7 +90,7 @@ export function discoverExercises(subject = subjects[0]): Record<string, LevelDa
                     const num = entry.name.match(/-(\d+)\.pdf$/i)?.[1];
                     const fromTopic = num && base === relativePath.at(-1) ? `${topicTitle} ${num}` : undefined;
                     const name = pdfNameOverrides[url] || fromTopic || formatDefaultTitle(entry.name);
-                    topicMap.get(topicKey)!.pdfs.push({ name, url });
+                    topicMap.get(topicKey)!.pdfs.push({ name, url, id: url.replace(/^\/ejercicios\/|\.pdf$/gi, "") });
                 }
             }
         }
@@ -129,3 +129,21 @@ export function discoverExercises(subject = subjects[0]): Record<string, LevelDa
 export function discoverAllExercises(): Record<string, LevelData> {
     return Object.assign({}, ...subjects.map((subject) => discoverExercises(subject)));
 }
+
+export const sheetPage = (sheet: SheetLink) => `/ejercicios/${sheet.id}/`;
+
+// Theory topics a sheet practises: its own entry in `theoryOfSheets`, else the one of its series
+// ("matrices-3" -> "matrices"), else the one of its folder.
+export const theoryOf = (id: string): string[] =>
+    theoryOfSheets[id] ?? theoryOfSheets[id.replace(/-\d+$/, "")] ?? theoryOfSheets[id.replace(/\/[^/]+$/, "")] ?? [];
+
+// The sheets that practise a theory topic, by level.
+export const sheetsOf = (topic: string) =>
+    Object.entries(discoverAllExercises())
+        .map(([key, level]) => ({
+            key,
+            title: level.title,
+            subject: level.subject,
+            sheets: level.topics.flatMap((t) => t.pdfs).filter((s) => theoryOf(s.id).includes(topic)),
+        }))
+        .filter((level) => level.sheets.length > 0);

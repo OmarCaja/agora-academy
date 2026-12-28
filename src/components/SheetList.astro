@@ -1,0 +1,102 @@
+---
+import { Icon } from "astro-icon/components";
+import { sheetPage, type SheetLink } from "../utils/discoverExercises";
+import { readSheet } from "../utils/sheet";
+
+// Exam and exercise sheets: each one opens its page, with the PDF at hand on the right.
+interface Props {
+    sheets: SheetLink[];
+}
+
+const { sheets } = Astro.props;
+---
+
+<ul class="sheet-list">
+    {sheets.map((sheet) => (
+        <li data-search-item data-search-text={sheet.name}>
+            {/* Long lists of heavy pages: loaded when touched, not when seen. */}
+            <a href={sheetPage(sheet)} class="sheet-link" data-astro-prefetch="tap">
+                <span class="sheet-name">{sheet.name}</span>
+                <span class="sheet-detail">{readSheet(sheet.id).exercises.map((e) => e.title).filter(Boolean).join(", ")}</span>
+            </a>
+            <a href={sheet.url} class="sheet-pdf" target="_blank" rel="noopener noreferrer" aria-label={`${sheet.name} en PDF (se abre en una pestaña nueva)`}>
+                <Icon name="ph:file-pdf" aria-hidden="true" />
+            </a>
+        </li>
+    ))}
+</ul>
+
+<style>
+    .sheet-list {
+        list-style: none;
+    }
+
+    li {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+    }
+
+    li + li {
+        border-top: 1px solid var(--rule-color);
+    }
+
+    .sheet-link {
+        flex: 1;
+        min-width: 0;
+        padding-block: 12px;
+        color: var(--accent);
+        text-decoration: none;
+    }
+
+    .sheet-name {
+        display: block;
+        width: fit-content;
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .sheet-link:hover .sheet-name {
+        color: var(--accent-strong);
+        text-decoration: underline;
+        text-decoration-thickness: 2px;
+        text-underline-offset: 4px;
+    }
+
+    .sheet-detail {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        line-clamp: 2;
+        overflow: hidden;
+        margin-top: 2px;
+        font-size: var(--font-size-sm);
+        line-height: 1.45;
+        color: var(--text-muted);
+    }
+
+    .sheet-pdf {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 44px;
+        height: 44px;
+        margin-right: -6px;
+        color: var(--accent);
+        border-radius: var(--radius);
+        transition: background var(--transition), transform 0.1s ease-out;
+    }
+
+    .sheet-pdf:hover {
+        background: var(--bg-secondary);
+    }
+
+    .sheet-pdf:active {
+        transform: scale(0.92);
+    }
+
+    .sheet-pdf :global(svg) {
+        width: 28px;
+        height: 28px;
+    }
+</style>

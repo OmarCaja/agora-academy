@@ -1,0 +1,342 @@
+---
+import { getCollection } from "astro:content";
+import { Icon } from "astro-icon/components";
+import BaseLayout from "../../../layouts/BaseLayout.astro";
+import Header from "../../../components/Header.astro";
+import Breadcrumbs from "../../../components/Breadcrumbs.astro";
+import TableOfContents from "../../../components/TableOfContents.astro";
+import { SITE_NAME } from "../../../data/site";
+import { discoverAllExercises, theoryOf } from "../../../utils/discoverExercises";
+import { renderFormula } from "../../../utils/math";
+import { readSheet, SHEETS_DIR, sheetTitle, sheetToHtml, type Exercise } from "../../../utils/sheet";
+import { slugify } from "../../../utils/slugify";
+
+// One page per sheet, at the address of its PDF without ".pdf": the statements, with each solution
+// folded under its exercise.
+export function getStaticPaths() {
+    return Object.entries(discoverAllExercises()).flatMap(([levelKey, level]) =>
+        level.topics.flatMap((topic) => topic.pdfs).map((link) => {
+            const [, folder, sheet] = link.id.match(/^(.+)\/([^/]+)$/)!;
+            return { params: { level: folder, sheet }, props: { link, levelKey, course: level.title, subject: level.subject } };
+        }),
+    );
+}
+
+const { link, levelKey, course, subject } = Astro.props;
+const { heading, parts, exercises } = readSheet(link.id);
+const title = sheetTitle(heading, Astro.params.sheet!);
+
+const images = import.meta.glob<{ default: ImageMetadata }>("/exercises-src/**/*.png", { eager: true });
+const html = (md: string) => sheetToHtml(md, {
+    tex: renderFormula,
+    image: (file, alt) => {
+        const key = `/${SHEETS_DIR}/${link.id.replace(/[^/]+$/, "")}${file}`;
+        const img = images[key]?.default;
+        if (!img) throw new Error(`Image not found: ${key}`);
+        return `<img src="${img.src}" width="${img.width}" height="${img.height}" alt="${alt}" loading="lazy" decoding="async">`;
+    },
+});
+
+const exerciseTitle = (e: Exercise) => `Ejercicio ${e.number}${e.title && `: ${e.title}`}`;
+const total = exercises.reduce((n, e) => n + parseFloat((e.points ?? "0").replace(",", ".")), 0);
+const count = `${exercises.length} ${exercises.length === 1 ? "ejercicio" : "ejercicios"}`;
+const solved = exercises.some((e) => e.solution);
+
+const topics = await getCollection("topics");
+const theory = theoryOf(link.id).map((id) => topics.find((t) => t.id === id)!);
+
+// As many exercise names as fit in a search result (~160 characters).
+const intro = `${heading} de ${course}${solved ? " con soluciones paso a paso" : ""}`;
+const names = [...new Set(exercises.map((e) => e.title.toLowerCase()).filter(Boolean))];
+while (names.length && `${intro}: ${names.join(", ")}.`.length > 158) names.pop();
+const description = names.length ? `${intro}: ${names.join(", ")}.` : `${intro}.`;
+
+const schema = {
+    "@context": "https://schema.org",
+    "@type": "LearningResource",
+    name: `${title} - ${course}`,
+    description,
+    learningResourceType: total ? "Examen" : "Ejercicios",
+    educationalLevel: course,
+    inLanguage: "es",
+    isAccessibleForFree: true,
+    author: { "@type": "Organization", name: SITE_NAME },
+    encoding: { "@type": "MediaObject", encodingFormat: "application/pdf", contentUrl: new URL(link.url, Astro.site).href },
+};
+---
+
+<BaseLayout
+    title={`${title} ${course}`}
+    description={description}
+    currentPage={`ejercicios/${levelKey}`}
+    schema={schema}
+    showProgressBar={true}
+>
+    <div class="content-section">
+        <Breadcrumbs
+            items={[
+                { label: "Inicio", href: "/" },
+                { label: "Ejercicios", href: "/ejercicios/" },
+                { label: subject === "Matemáticas" ? course : `${subject}, ${course}`, href: `/ejercicios/${levelKey}/` },
+                { label: link.name },
+            ]}
+        />
+
+        <Header title={title}>
+            <div class="topic-meta">
+                <p>{course}. {count}{total > 0 && `, ${total.toLocaleString("es")} puntos`}.</p>
+                <a class="btn btn-line" href={link.url} target="_blank" rel="noopener noreferrer">
+                    <Icon name="ph:file-pdf" aria-hidden="true" />
+                    Descargar en PDF
+                </a>
+            </div>
+        </Header>
+
+        <div class="doc">
+            <aside class="doc-side" aria-label="Índice y teoría">
+                <TableOfContents sections={exercises.map((e) => ({ title: exerciseTitle(e) }))} noun="ejercicios" />
+                {theory.length > 0 && (
+                    <div class="theory">
+                        <h2>Teoría para repasar</h2>
+                        <ul>
+                            {theory.map((t) => <li><a href={`/teoria/${t.id}/`} class="link">{t.data.title}</a></li>)}
+                        </ul>
+                    </div>
+                )}
+            </aside>
+
+            <div class="doc-main sheet">
+                {solved && (
+                    <div class="sheet-tools">
+                        <p>Resuelve primero cada ejercicio y comprueba después la solución.</p>
+                        {exercises.length > 1 && <button type="button" class="btn btn-line" data-all-solutions aria-pressed="false" hidden>Mostrar todas las soluciones</button>}
+                    </div>
+                )}
+                {parts.map((part) => typeof part === "string"
+                    ? <div class="sheet-text" set:html={html(part)} />
+                    : (
+                        <section id={slugify(exerciseTitle(part))} class="exercise">
+                            <h2>{exerciseTitle(part)}</h2>
+                            {part.points && <p class="meta-label points">{part.points}</p>}
+                            <div class="sheet-text" set:html={html(part.statement)} />
+                            {part.solution && (
+                                <details class="solution">
+                                    <summary class="btn btn-line">
+                                        <span class="when-closed">Ver solución</span>
+                                        <span class="when-open">Ocultar solución</span>
+                                        <span class="sr-only">del ejercicio {part.number}</span>
+                                        <Icon name="ph:caret-down-bold" class="caret" aria-hidden="true" />
+                                    </summary>
+                                    <div class="sheet-text solution-text" set:html={html(part.solution)} />
+                                </details>
+                            )}
+                        </section>
+                    ))}
+            </div>
+        </div>
+    </div>
+</BaseLayout>
+
+<script>
+    document.addEventListener("astro:page-load", () => {
+        const all = document.querySelector<HTMLButtonElement>("[data-all-solutions]");
+        if (!all) return;
+        const solutions = [...document.querySelectorAll<HTMLDetailsElement>("details.solution")];
+        const sync = () => {
+            const open = solutions.every((s) => s.open);
+            all.setAttribute("aria-pressed", String(open));
+            all.textContent = open ? "Ocultar todas las soluciones" : "Mostrar todas las soluciones";
+        };
+        all.hidden = false; // it does nothing without this script
+        all.addEventListener("click", () => {
+            const open = !solutions.every((s) => s.open);
+            solutions.forEach((s) => (s.open = open));
+        });
+        solutions.forEach((s) => s.addEventListener("toggle", sync));
+    });
+</script>
+
+<style>
+    .topic-meta {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: var(--spacing-sm) var(--spacing-md);
+        margin-top: var(--spacing-sm);
+    }
+
+    .topic-meta p {
+        margin: 0;
+        font-size: var(--step-1);
+        color: var(--text-muted);
+    }
+
+    .theory {
+        margin-top: var(--spacing-md);
+    }
+
+    .theory h2 {
+        margin: 0;
+        font-size: var(--step-0);
+        font-weight: 600;
+        letter-spacing: 0;
+    }
+
+    .theory ul {
+        list-style: none;
+    }
+
+    .theory .link {
+        display: inline-flex;
+        align-items: center;
+        min-height: 40px;
+        line-height: 1.3;
+    }
+
+    @media (min-width: 1000px) {
+        .theory {
+            padding-inline: 8px;
+        }
+    }
+
+    .sheet-tools {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px var(--spacing-md);
+        margin-bottom: var(--spacing-lg);
+    }
+
+    .sheet-tools p {
+        margin: 0;
+        color: var(--text-muted);
+    }
+
+    .doc-main .exercise {
+        margin: 0;
+        padding-block: var(--spacing-md) var(--spacing-lg);
+        border-top: 1px solid var(--rule-color);
+    }
+
+    .exercise h2 {
+        margin: 0;
+        font-size: var(--step-2);
+        line-height: 1.25;
+    }
+
+    .points {
+        margin: 4px 0 0;
+    }
+
+    .sheet-text {
+        max-width: 76ch;
+        margin-top: var(--spacing-sm);
+        color: var(--text-tertiary);
+    }
+
+    .sheet-text :global(h2) {
+        margin-block: var(--spacing-md) var(--spacing-sm);
+        font-size: var(--step-3);
+        color: var(--text-primary);
+    }
+
+    .sheet-text :global(p),
+    .sheet-text :global(li) {
+        margin-bottom: 12px;
+        line-height: 1.7;
+    }
+
+    .sheet-text :global(ul) {
+        list-style: none;
+    }
+
+    .sheet-text :global(ol) {
+        padding-left: 1.4em;
+    }
+
+    .sheet-text :global(strong) {
+        color: var(--text-primary);
+    }
+
+    /* A formula wider than the page scrolls on its own line instead of pushing the page. */
+    .sheet-text :global(.display) {
+        overflow-x: auto;
+        overflow-y: hidden;
+        padding-block: 4px;
+        margin-block: 4px 12px;
+        color: var(--text-primary);
+        scrollbar-width: thin;
+    }
+
+    .sheet-text :global(.display .katex-display) {
+        margin: 0;
+        text-align: left;
+    }
+
+    .sheet-text :global(.display .katex-display > .katex) {
+        text-align: left;
+    }
+
+    @media (max-width: 759px) {
+        .sheet-text :global(:is(p, li) > .katex) {
+            display: inline-block;
+            max-width: 100%;
+            overflow-x: auto;
+            overflow-y: hidden;
+            vertical-align: middle;
+        }
+    }
+
+    /* Graphs are drawn in dark ink: they keep a white sheet in the dark theme. */
+    .sheet-text :global(img) {
+        display: block;
+        width: auto;
+        max-width: min(100%, 520px);
+        height: auto;
+        margin-block: var(--spacing-sm);
+        background: #ffffff;
+        border-radius: 4px;
+    }
+
+    .solution {
+        margin-top: var(--spacing-md);
+    }
+
+    .solution summary {
+        width: fit-content;
+        list-style: none;
+    }
+
+    .solution summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .solution summary :global(.caret) {
+        width: 16px;
+        height: 16px;
+        transition: transform var(--transition-slow);
+    }
+
+    .solution[open] summary :global(.caret) {
+        transform: rotate(180deg);
+    }
+
+    .solution[open] .when-closed,
+    .solution:not([open]) .when-open {
+        display: none;
+    }
+
+    .solution-text {
+        max-width: none;
+        padding: 18px 20px 8px;
+        background: var(--bg-secondary);
+        border-radius: var(--radius);
+    }
+
+    @media print {
+        .sheet-tools {
+            display: none;
+        }
+    }
+</style>

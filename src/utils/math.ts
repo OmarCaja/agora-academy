@@ -6,7 +6,7 @@ const escapeHtml = (s: string) =>
 // throwOnError: false would mark syntax errors with .katex-error but render
 // undefined commands (typos like \colr) as plain red text. Throwing catches both,
 // and the .katex-error marker makes astro.config.mjs fail the build.
-const render = (formula: string, displayMode: boolean) => {
+export const renderFormula = (formula: string, displayMode: boolean) => {
     try {
         return katex.renderToString(formula, { displayMode, throwOnError: true });
     } catch (e) {
@@ -22,6 +22,6 @@ const render = (formula: string, displayMode: boolean) => {
 export function renderMath(content: string): string {
     if (!content) return "";
     return content
-        .replace(/\$\$(.*?)\$\$/g, (_m, f) => render(f, true))
-        .replace(/\$(.*?)\$/g, (_m, f) => render(f, false));
+        .replace(/\$\$(.*?)\$\$/g, (_m, f) => renderFormula(f, true))
+        .replace(/\$(.*?)\$/g, (_m, f) => renderFormula(f, false));
 }

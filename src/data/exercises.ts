@@ -106,3 +106,59 @@ export const pdfNameOverrides: Record<string, string> = {
     "/ejercicios/1-bach/examenes/operaciones-ecuaciones-inecuaciones-2.pdf":
         "Operaciones, ecuaciones e inecuaciones 2",
 };
+
+// Theory topics (file names in src/content/topics) that each sheet practises: links both pages.
+// Keys go from general to particular: a folder ("2-bach/matrices"), a series of sheets in it
+// ("1-bach/examenes/algebra-estadistica") or one sheet ("2-bach/matrices/matrices-1"); the most
+// particular one wins. `pnpm check` requires every sheet to be covered.
+export const theoryOfSheets: Record<string, string[]> = {
+    "1-eso/numeros-enteros": ["jerarquia"],
+    "1-eso/numeros-enteros/numeros-enteros-3": ["jerarquia", "operaciones-decimales"],
+    "1-eso/fracciones": ["fracciones"],
+    "1-eso/razones-y-proporcionalidad": ["proporcionalidad-porcentajes"],
+    "1-eso/algebra": ["algebra"],
+
+    "2-eso/numeros-enteros": ["jerarquia", "potencias"],
+    "2-eso/numeros-enteros/numeros-enteros-1": ["divisibilidad", "jerarquia"],
+    "2-eso/fracciones": ["fracciones"],
+    "2-eso/polinomios": ["algebra"],
+
+    "3-eso/ecuaciones": ["algebra"],
+
+    "4-eso/funciones": ["funciones", "funciones-elementales"],
+    "4-eso/semejanza-trigonometria": ["trigonometria"],
+    "4-eso/trigonometria": ["trigonometria"],
+
+    "1-bach/potencias-raices-logaritmos": ["potencias", "raices", "logaritmos"],
+    "1-bach/polinomios": ["algebra"],
+    "1-bach/interes-simple-compuesto": ["interes-simple-compuesto"],
+    "1-bach/funciones": ["funciones", "funciones-elementales"],
+    "1-bach/limites": ["limites"],
+    "1-bach/estadistica": ["estadistica-unidimensional", "estadistica-bidimensional"],
+    "1-bach/estadistica/unidimensional": ["estadistica-unidimensional"],
+    "1-bach/estadistica/bidimensional": ["estadistica-bidimensional"],
+    "1-bach/probabilidad": ["probabilidad"],
+    "1-bach/examenes/algebra-estadistica": ["logaritmos", "algebra", "sistemas-de-ecuaciones", "inecuaciones-programacion-lineal", "estadistica-bidimensional"],
+    "1-bach/examenes/algebra-matematica-financiera": ["potencias", "raices", "logaritmos", "algebra", "interes-simple-compuesto"],
+    "1-bach/examenes/complejos-funciones-derivadas": ["funciones", "limites", "derivadas"],
+    "1-bach/examenes/ecuaciones-inecuaciones-binomio": ["algebra", "ecuaciones-exponenciales-logaritmicas", "inecuaciones-programacion-lineal"],
+    "1-bach/examenes/examen-completo-1": ["limites", "algebra", "logaritmos", "funciones", "probabilidad", "distribuciones-probabilidad"],
+    "1-bach/examenes/examen-completo-2": ["limites", "funciones", "derivadas", "trigonometria"],
+    "1-bach/examenes/examen-completo-3": ["limites", "algebra", "logaritmos", "funciones", "probabilidad", "distribuciones-probabilidad"],
+    "1-bach/examenes/examen-completo-4": ["limites", "funciones", "derivadas", "trigonometria"],
+    "1-bach/examenes/funciones-limites-derivadas": ["funciones", "limites", "derivadas"],
+    "1-bach/examenes/operaciones-ecuaciones-inecuaciones": ["potencias", "raices", "logaritmos", "algebra", "inecuaciones-programacion-lineal"],
+
+    "2-bach/matrices": ["matrices", "determinantes"],
+    "2-bach/matrices/matrices-1": ["matrices"],
+    "2-bach/matrices/matrices-2": ["matrices"],
+    "2-bach/matrices/matrices-3": ["matrices"],
+    "2-bach/sistemas-ecuaciones": ["matrices", "determinantes", "sistemas-de-ecuaciones"],
+    "2-bach/vectores": ["vectores"],
+    "2-bach/programacion-lineal": ["inecuaciones-programacion-lineal"],
+    "2-bach/examenes/matrices-determinantes-sistemas": ["matrices", "determinantes", "sistemas-de-ecuaciones"],
+    "2-bach/examenes/matrices-determinantes-sistemas-geometria": ["matrices", "determinantes", "sistemas-de-ecuaciones", "vectores", "ecuaciones-recta", "ecuaciones-plano", "posiciones-relativas"],
+
+    "fisica-y-quimica/2-eso/cambio-de-unidades": ["unidades-notacion-cientifica"],
+    "fisica-y-quimica/2-eso/la-materia": ["unidades-notacion-cientifica"],
+};

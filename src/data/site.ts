@@ -9,6 +9,7 @@ export const LEVELS = "Primaria, E.S.O., Bachillerato y Universidad";
 
 export const PHONE = "+34649021173";
 export const PHONE_DISPLAY = "649 021 173";
+export const WHATSAPP_URL = `https://wa.me/${PHONE.slice(1)}`;
 export const EMAIL = "info@agoraacademy.es";
 export const INSTAGRAM_HANDLE = "academia.agora.cuenca";
 export const INSTAGRAM_URL = `https://www.instagram.com/${INSTAGRAM_HANDLE}/?hl=es`;

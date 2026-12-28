@@ -21,6 +21,7 @@ import katex from 'katex';
 import { fail, escapeHtml, findChrome } from '../../../../scripts/pdf.mjs';
 import { SITE_NAME, SITE_URL, ADDRESS } from '../../../../src/data/site.ts';
 import { levelTitleOverrides, subjects } from '../../../../src/data/exercises.ts';
+import { sheetTitle, sheetToHtml } from '../../../../src/utils/sheet.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
 const PUBLIC_DIR = path.join(root, 'public/ejercicios');
@@ -47,50 +48,17 @@ function tex(src, displayMode) {
   }
 }
 
-// Inline: $...$ (\$ is a literal dollar) and **bold**.
-function inline(text) {
-  const parts = text.split(/(?<!\\)\$(.+?)(?<!\\)\$/);
-  return parts.map((p, i) => i % 2
-    ? tex(p, false)
-    : escapeHtml(p.replace(/\\\$/g, '$')).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
-  ).join('');
-}
-
-// Only the subset of Markdown the skill allows: #/##/### headings, "- " and
-// "1. " lists, $$...$$ display lines, ![alt](file) images on their own line
-// (resolved against the Markdown file's folder), "---" page breaks and paragraphs.
+// Images are resolved against the Markdown file's folder.
 const images = [];
-function toHtml(md, baseDir) {
-  const out = [];
-  let list = null;
-  const closeList = () => { if (list) { out.push(`</${list}>`); list = null; } };
-  for (const raw of md.split(/\r?\n/)) {
-    const line = raw.trim();
-    let m;
-    if (!line) { closeList(); continue; }
-    if (line === '---') { closeList(); out.push('<div class="page-break"></div>'); continue; }
-    if ((m = line.match(/^!\[(.*)\]\((.+)\)$/))) {
-      closeList();
-      const file = path.resolve(baseDir, m[2]);
-      if (!fs.existsSync(file)) fail('Image not found: ' + m[2]);
-      images.push({ rel: m[2], file });
-      out.push(`<div class="figure"><img src="${pathToFileURL(file).href}" alt="${escapeHtml(m[1])}"></div>`);
-      continue;
-    }
-    if ((m = line.match(/^\$\$(.+)\$\$$/))) { closeList(); out.push(`<div class="display">${tex(m[1], true)}</div>`); continue; }
-    if ((m = line.match(/^(#{1,3}) (.*)$/))) { closeList(); out.push(`<h${m[1].length}>${inline(m[2])}</h${m[1].length}>`); continue; }
-    const item = line.match(/^- (.*)$/) ? ['ul', line.slice(2)] : (m = line.match(/^\d+\. (.*)$/)) ? ['ol', m[1]] : null;
-    if (item) {
-      if (list !== item[0]) { closeList(); list = item[0]; out.push(`<${list}>`); }
-      out.push(`<li>${inline(item[1])}</li>`);
-      continue;
-    }
-    closeList();
-    out.push(`<p>${inline(line)}</p>`);
-  }
-  closeList();
-  return out.join('\n');
-}
+const toHtml = (md, baseDir) => sheetToHtml(md, {
+  tex,
+  image(rel, alt) {
+    const file = path.resolve(baseDir, rel);
+    if (!fs.existsSync(file)) fail('Image not found: ' + rel);
+    images.push({ rel, file });
+    return `<img src="${pathToFileURL(file).href}" alt="${alt}">`;
+  },
+});
 
 // Recreates the Google Docs "Plantilla": A4, Arial 11pt, header with the
 // academy link on the left and the logo on the right, repeated on every page
@@ -139,12 +107,10 @@ ${body}
 // results): "<first # heading> (<n>) - <course>", e.g.
 // "Examen de matrices (3) - 2º Bachillerato". `rel` is the sheet's folder
 // relative to public/ejercicios.
-function sheetTitle(markdown, rel, name) {
-  const heading = markdown.match(/^# (.+)$/m)?.[1].trim() ?? name;
-  const n = name.match(/-(\d+)$/)?.[1];
+function pdfTitle(markdown, rel, name) {
   const parts = rel.split(path.sep);
   const level = subjects.some(s => s.dir && s.dir === parts[0]) ? parts[1] : parts[0];
-  return `${heading}${n ? ` (${n})` : ''} - ${levelTitleOverrides[level] ?? level}`;
+  return `${sheetTitle(markdown.match(/^# (.+)$/m)?.[1].trim() ?? name, name)} - ${levelTitleOverrides[level] ?? level}`;
 }
 
 function nextName(outDir, base) {
@@ -184,7 +150,7 @@ if (rerender) {
 fs.mkdirSync(outDir, { recursive: true });
 const pdfPath = path.join(outDir, name + '.pdf');
 
-const html = page(sheetTitle(markdown, path.relative(PUBLIC_DIR, outDir), name), toHtml(markdown, path.dirname(source)));
+const html = page(pdfTitle(markdown, path.relative(PUBLIC_DIR, outDir), name), toHtml(markdown, path.dirname(source)));
 const htmlPath = args.html ? path.join(outDir, name + '.html') : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'agora-')), name + '.html');
 fs.writeFileSync(htmlPath, html);
 

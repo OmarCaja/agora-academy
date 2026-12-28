@@ -10,6 +10,7 @@
             "items": [
                 {
                     "title": "Derivada en un punto",
+                    "figure": "secante",
                     "description": "Sea $f$ una función definida en un entorno de $a$. La <strong>derivada</strong> de $f$ en $a$ es, cuando existe y es finito, el límite del cociente incremental (la pendiente de la recta secante que pasa por $(a, f(a))$ y $(a+h, f(a+h))$ cuando $h \\to 0$). Se escribe $f'(a)$. Si existe, se dice que $f$ es <strong>derivable</strong> en $a$; su valor es la <strong>tasa de variación instantánea</strong> de $f$ en $a$ y la pendiente de la recta tangente a la gráfica en ese punto.",
                     "example": "Para $f(x) = x^2$ en $x=3$: $f'(3) = \\lim_{h \\to 0} \\dfrac{(3+h)^2 - 3^2}{h} = \\lim_{h \\to 0} \\dfrac{6h+h^2}{h} = \\lim_{h \\to 0} (6+h) = 6$.<br><img src='/ejemplos/derivadas/secante-tangente.png' alt='Rectas secantes que se acercan a la recta tangente en el punto (a, f(a)) cuando h tiende a 0' width='764' height='640' loading='lazy' decoding='async' style='max-width:300px; height:auto;'>",
                     "kind": "definicion",

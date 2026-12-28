@@ -1,12 +1,13 @@
 import { defineConfig } from 'astro/config';
 import sitemap from '@astrojs/sitemap';
 import icon from 'astro-icon';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { SITE_URL } from './src/data/site.ts';
 import { RENAMED_TOPICS } from './src/data/topics.ts';
 import { discoverAllExercises } from './src/utils/discoverExercises.ts';
+import { sheetSource } from './src/utils/sheet.ts';
 
 // Old URLs indexed by Google -> current Spanish paths: root-level topics
 // (/<slug>/), the English sections (/theory/, /exercises/, /books/) and renamed
@@ -42,8 +43,11 @@ const pageSource = (pathname) => {
     const topic = pathname.match(/^\/teoria\/([^/]+)\/$/);
     if (topic) return `src/content/topics/${topic[1]}.json`;
     if (pathname === '/teoria/') return 'src/content/topics';
-    const level = pathname.match(/^\/ejercicios\/(.*)$/);
-    if (level) return `public/ejercicios/${level[1]}`;
+    const exercises = pathname.match(/^\/ejercicios\/(.*?)\/?$/);
+    if (exercises) {
+        const sheet = sheetSource(exercises[1]);
+        return existsSync(sheet) ? sheet : `public/ejercicios/${exercises[1]}`;
+    }
     if (pathname === '/libros/') return 'scripts/books.json';
 };
 

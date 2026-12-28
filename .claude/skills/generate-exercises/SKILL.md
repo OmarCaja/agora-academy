@@ -110,6 +110,8 @@ Then check the layout by turning every page into a PNG and looking at them (run 
 swift <repo>/.claude/skills/generate-exercises/scripts/preview.swift <pdf>
 ```
 
+The website also builds a page for the sheet from the same Markdown (`/ejercicios/<level>/<topic>/<name>/`, solutions folded under each exercise). It links to the theory it practises through `theoryOfSheets` in `src/data/exercises.ts`: add an entry when the folder is new or the exam mixes topics (`<folder>/<base>`). Then run `pnpm check && pnpm build`.
+
 ## 7. Report to the user
 
 Reply briefly with the PDF path, its source path and the decisions you made without asking (type, number of exercises, folder).

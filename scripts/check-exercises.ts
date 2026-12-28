@@ -2,11 +2,13 @@
 // Run: pnpm check
 import assert from "node:assert/strict";
 import fs from "node:fs";
-import { formatDefaultTitle } from "../src/utils/discoverExercises.ts";
+import { discoverAllExercises, formatDefaultTitle, theoryOf } from "../src/utils/discoverExercises.ts";
+import { FIGURES, normalWithin, quadratic } from "../src/scripts/figures.js";
+import { parseSheet, readSheet, sheetSource } from "../src/utils/sheet.ts";
 import { byRank } from "../src/utils/sort.ts";
 import { BOOKS } from "../src/data/books.ts";
 import { KINDS } from "../src/data/itemKinds.ts";
-import { levelOrder, pdfNameOverrides, subjects, topicOrder, topicTitleOverrides } from "../src/data/exercises.ts";
+import { levelOrder, pdfNameOverrides, subjects, theoryOfSheets, topicOrder, topicTitleOverrides } from "../src/data/exercises.ts";
 
 assert.equal(formatDefaultTitle("algebra-1.pdf"), "Álgebra 1");
 assert.equal(formatDefaultTitle("numeros-enteros-2.pdf"), "Números enteros 2");
@@ -34,6 +36,42 @@ const topicExists = (key: string) =>
     subjects.some(({ dir }) => levelOrder.some((level) => fs.existsSync(`public/ejercicios/${dir}/${level}/${key}`)));
 for (const key of [...Object.keys(topicTitleOverrides), ...Object.keys(topicOrder)]) {
     assert.ok(topicExists(key), `no topic folder public/ejercicios/<level>/${key}`);
+}
+
+// Sheets: every PDF has its source, which must parse (its web page is built from it), with all the
+// solutions or none, and links to theory topics that exist.
+const parsed = parseSheet("# T\n\nIntro\n### Ejercicio 1 (2,5 puntos) - Uno\ntexto\n## Bloque\n### Ejercicio 2\n---\n## Resolución\n### Solución Ejercicio 1\nfin");
+assert.deepEqual(parsed.parts, [
+    "Intro",
+    { number: 1, points: "2,5 puntos", title: "Uno", statement: "texto", solution: "fin" },
+    "## Bloque",
+    { number: 2, points: undefined, title: "", statement: "", solution: undefined },
+]);
+const sheetIds = Object.values(discoverAllExercises()).flatMap((l) => l.topics.flatMap((t) => t.pdfs.map((s) => s.id)));
+for (const id of sheetIds) {
+    assert.ok(fs.existsSync(sheetSource(id)), `sheet without source: ${sheetSource(id)}`);
+    const { exercises } = readSheet(id);
+    assert.deepEqual(exercises.map((e) => e.number), exercises.map((_, i) => i + 1), `${id}: exercises out of order`);
+    const solved = exercises.filter((e) => e.solution).length;
+    assert.ok(exercises.length > 0 && (solved === 0 || solved === exercises.length), `${id}: ${solved} solutions for ${exercises.length} exercises`);
+    assert.ok(theoryOf(id).length > 0, `theoryOfSheets (src/data/exercises.ts): no theory topic for ${id}`);
+}
+for (const [key, topics] of Object.entries(theoryOfSheets)) {
+    assert.ok(sheetIds.some((id) => id === key || id.startsWith(`${key}/`) || id.replace(/-\d+$/, "") === key), `theoryOfSheets: no sheet matches ${key}`);
+    for (const t of topics) assert.ok(fs.existsSync(`src/content/topics/${t}.json`), `theoryOfSheets: no topic ${t} (${key})`);
+}
+
+// Interactive figures: the words and the area they show.
+assert.equal(quadratic(1, -4, 3), "x² − 4x + 3");
+assert.equal(quadratic(-0.5, 0, -1), "−0,5x² − 1");
+assert.equal(quadratic(0, 0, 0), "0");
+assert.ok(Math.abs(normalWithin(1) - 0.6827) < 1e-4 && Math.abs(normalWithin(3) - 0.9973) < 1e-4);
+assert.deepEqual(FIGURES.parabola.readings({ a: 1, b: -4, c: 3 }).map(([, v]) => v), ["f(x) = x² − 4x + 3", "(2, −1), mínimo", "x = 1 y x = 3"]);
+for (const [name, figure] of Object.entries(FIGURES)) {
+    const at = (end: "min" | "max" | "value") => Object.fromEntries(figure.sliders.map((s) => [s.name, s[end]])) as any;
+    const tags = (["value", "min", "max"] as const).map((end) => figure.marks(at(end)).map(([tag]) => tag).join());
+    assert.ok(tags.every((t) => t === tags[0]), `figure ${name}: its marks change with the sliders`);
+    assert.ok(!JSON.stringify((["value", "min", "max"] as const).map((end) => [figure.marks(at(end)), figure.readings(at(end))])).match(/NaN|Infinity|null/), `figure ${name}: not a number`);
 }
 
 // Theory topics: every card declares what it is (`kind`) and an example never
