@@ -8,14 +8,14 @@ import { Icon } from "astro-icon/components";
 
 <BaseLayout
     title="Mapa de conceptos"
-    description="Mapa interactivo de todos los conceptos de matemáticas de la web y cómo se relacionan. Pulsa un concepto para abrir su página del libro PDF o de la web."
+    description="Mapa interactivo de todos los conceptos de matemáticas de la web y cómo se relacionan. Pulsa un concepto para leerlo y ver en qué se apoya."
     currentPage="mapa"
 >
     <div class="content-section">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Mapa de conceptos" }]} />
         <Header
             title="Mapa de conceptos"
-            subtitle="Cada punto es una definición o un teorema, del color de su tema, unido a los conceptos y temas que nombra. Púlsalo para abrirlo en el libro PDF o en la web."
+            subtitle="Cada punto es una definición o un teorema, del color de su bloque. Púlsalo para leerlo y ver en qué se apoya y dónde aparece después."
         />
         <SearchBox
             placeholder="Rango, Bayes, derivada…"
@@ -37,16 +37,25 @@ import { Icon } from "astro-icon/components";
             </div>
             <div id="mapPanel" class="panel" hidden>
                 <button type="button" class="close" id="mapPanelClose" aria-label="Cerrar"><Icon name="ph:x" aria-hidden="true" /></button>
-                <p class="panel-where" id="mapPanelWhere"></p>
-                <p class="panel-title" id="mapPanelTitle"></p>
-                <p class="panel-links">
-                    <a id="mapPanelPdf" target="_blank" rel="noopener">Abrir en el PDF</a>
-                    <a id="mapPanelWeb">Ver en la web</a>
-                </p>
+                <div class="panel-body" id="mapPanelBody">
+                    <p class="panel-where" id="mapPanelWhere"></p>
+                    <h2 class="panel-title" id="mapPanelTitle" tabindex="-1"></h2>
+                    <div class="panel-text" id="mapPanelText"></div>
+                    <div class="panel-formula" id="mapPanelFormula"></div>
+                    <p class="panel-links">
+                        <a id="mapPanelWeb">Ver en la web</a>
+                        <a id="mapPanelPdf" target="_blank" rel="noopener">Abrir en el PDF</a>
+                    </p>
+                    <div id="mapPanelLists"></div>
+                </div>
             </div>
         </div>
-        <p class="hint">Arrastra para moverte y usa la rueda o pellizca para hacer zoom. Pulsa un tema para verlo de cerca:</p>
-        <ul id="mapLegend" class="legend" aria-label="Temas"></ul>
+        <p class="hint">
+            <span class="for-mouse">Arrastra para moverte y usa la rueda para hacer zoom.</span>
+            <span class="for-touch">Usa dos dedos para moverte y hacer zoom.</span>{" "}
+            Pulsa un bloque o un tema para verlo de cerca:
+        </p>
+        <div id="mapLegend" class="legend"></div>
     </div>
 </BaseLayout>
 
@@ -142,15 +151,26 @@ import { Icon } from "astro-icon/components";
         position: absolute;
         left: 12px;
         bottom: 12px;
-        width: min(380px, calc(100% - 24px));
-        padding: 14px 52px 8px 18px;
+        display: flex;
+        width: 380px;
+        max-height: calc(100% - 24px);
+        overflow: hidden;
         background: var(--bg-raised);
         border: 1.5px solid var(--border-color);
         border-radius: var(--radius);
         transition: opacity var(--transition), transform var(--transition-slow), display 0.18s allow-discrete;
     }
 
+    .panel-body {
+        flex: 1;
+        min-width: 0;
+        padding: 14px 18px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+    }
+
     .panel[hidden],
+    .panel-body > :empty,
     .panel-links a[hidden] {
         display: none;
     }
@@ -169,6 +189,90 @@ import { Icon } from "astro-icon/components";
 
     .panel p {
         margin: 0;
+    }
+
+    .panel-where,
+    .panel .panel-title {
+        padding-right: 36px; /* clear of the close button */
+    }
+
+    .panel-title:focus {
+        outline: none; /* focused by script, only so that screen readers follow */
+    }
+
+    .panel-text {
+        margin-top: var(--spacing-xs);
+        color: var(--text-tertiary);
+        overflow-wrap: break-word;
+        overflow-x: auto;
+    }
+
+    .panel-formula {
+        margin-top: 12px;
+        padding: 12px 14px;
+        overflow-x: auto;
+        white-space: nowrap;
+        background: var(--bg-secondary);
+        border-radius: var(--radius);
+    }
+
+    .panel-formula :global(.katex-display) {
+        margin: 0;
+        text-align: left;
+    }
+
+    .panel-formula :global(.katex-display > .katex) {
+        text-align: left;
+    }
+
+    .panel :global(img) {
+        display: block;
+        max-width: 100% !important;
+        height: auto !important;
+        background: #ffffff; /* graphs are drawn in dark ink */
+        border-radius: 4px;
+    }
+
+    .panel :global(details) {
+        border-top: 1px solid var(--rule-color);
+        padding-block: 4px;
+    }
+
+    .panel :global(summary) {
+        padding-block: 8px;
+        font-family: var(--font-display);
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .panel :global(ul),
+    .legend :global(ul) {
+        list-style: none;
+    }
+
+    .panel :global(li > *) {
+        display: block;
+        width: 100%;
+        padding-block: 6px;
+        font: inherit;
+        font-size: var(--font-size-sm);
+        text-align: left;
+        color: var(--text-secondary);
+        background: none;
+        border: none;
+        cursor: pointer;
+        text-decoration: underline;
+        text-decoration-color: var(--rule-color);
+        text-underline-offset: 4px;
+    }
+
+    .panel :global(li > *:hover) {
+        color: var(--accent);
+        text-decoration-color: currentColor;
+    }
+
+    .panel :global(li small) {
+        color: var(--text-muted);
     }
 
     .panel-where {
@@ -225,19 +329,40 @@ import { Icon } from "astro-icon/components";
         color: var(--text-muted);
     }
 
+    .for-touch {
+        display: none;
+    }
+
+    @media (hover: none) {
+        .for-mouse {
+            display: none;
+        }
+
+        .for-touch {
+            display: inline;
+        }
+    }
+
     .legend {
-        list-style: none;
-        display: flex;
-        flex-wrap: wrap;
-        gap: 0 var(--spacing-md);
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+        gap: var(--spacing-md);
         padding-bottom: var(--spacing-xl);
+    }
+
+    .legend :global(.block) {
+        font-family: var(--font-display);
+        font-weight: 600;
+        font-size: var(--step-0);
+        color: var(--text-primary);
     }
 
     .legend :global(button) {
         display: inline-flex;
         align-items: center;
         gap: 8px;
-        min-height: 40px;
+        min-height: 36px;
+        text-align: left;
         font: inherit;
         font-size: var(--font-size-sm);
         color: var(--text-secondary);
@@ -257,5 +382,43 @@ import { Icon } from "astro-icon/components";
         height: 12px;
         border-radius: 50%;
         background: var(--c);
+    }
+
+    /* On a phone the panel goes under the map, not over it. Same width as `compact` in concept-map.js. */
+    @media (max-width: 700px) {
+        .map {
+            display: flex;
+            flex-direction: column;
+            height: auto;
+        }
+
+        canvas {
+            flex: none;
+            height: 66svh;
+        }
+
+        .panel {
+            position: relative;
+            inset: auto;
+            width: auto;
+            max-height: none;
+            border-width: 1.5px 0 0;
+            border-radius: 0;
+        }
+
+        .map:fullscreen canvas,
+        .map.is-full canvas {
+            flex: 1;
+            min-height: 0;
+        }
+
+        .map:fullscreen .panel,
+        .map.is-full .panel {
+            max-height: 50%;
+        }
+
+        .panel :global(li > *) {
+            padding-block: 10px;
+        }
     }
 </style>

@@ -45,7 +45,7 @@ Tokens and shared classes live in `src/styles/global.css`, which is the source o
 
 ## The idea
 
-Maths is done on two surfaces: the squared notebook and the blackboard. They are the two themes, each in a single ink: near-black on light grey paper, near-white on slate. There is no other hue. The one exception is the concept map, where colour tells topics apart. Every token has a counterpart in the other theme.
+Maths is done on two surfaces: the squared notebook and the blackboard. They are the two themes, each in a single ink: near-black on light grey paper, near-white on slate. There is no other hue. The one exception is the concept map, where colour tells blocks of topics apart. Every token has a counterpart in the other theme.
 
 It is a sober notebook, not a cartoon one: no drawn pencils, spirals, tape, handwriting fonts or torn edges. The audience includes sixteen-year-olds.
 

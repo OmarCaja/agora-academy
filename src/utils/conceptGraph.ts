@@ -5,7 +5,8 @@ import { ALIASES } from "../data/searchAliases";
 /**
  * The concept map (/mapa): groups -> topics -> concepts (definition and theorem cards), plus
  * "mentions": when a card's text names another concept, the two are linked (from the card itself
- * if it is a concept, else from its topic). Everything is derived from the topic JSON, so the map
+ * if it is a concept, else from its topic). `uses` keeps the direction of those mentions: what each
+ * concept and topic rests on. Everything is derived from the topic JSON, so the map
  * grows with the content.
  */
 
@@ -17,7 +18,8 @@ export interface MapNode {
     id: string;
     type: "group" | "topic" | "concept";
     label: string;
-    topic?: number; // index into `topics` (its colour)
+    group: number; // index into `groups` (its colour)
+    topic?: number; // index into `topics`
     web?: string;
     pdf?: string;
     kind?: string;
@@ -56,7 +58,10 @@ const GENERIC = new Set([
     // Search synonyms too loose for a link: "potencias de 10" are not always scientific notation.
     "potencias de 10",
 ]);
-const CONCEPT_KINDS = new Set(["definicion", "teorema"]);
+export const CONCEPT_KINDS = new Set(["definicion", "teorema"]);
+// Topic pairs "from|to" where `from` names `to` only in passing ("no las confundas con las
+// funciones arco"), so it does not rest on it.
+const IN_PASSING = new Set(["t:trigonometria|t:funciones"]);
 
 const strip = (html: string) => html.replace(/\$[^$]*\$/g, " ").replace(/<[^>]+>/g, " ");
 
@@ -93,6 +98,7 @@ const mentionRe = (term: string) => new RegExp(`(^| )${term}(s|es)?( |$)`);
 export function buildConceptMap(topics: Topic[], books: Book[]) {
     const nodes: MapNode[] = [];
     const links: [string, string][] = [];
+    const mentions = new Set<string>(); // "from|to": a card of `from` names `to`
     const seen = new Set<string>();
     const link = (a: string, b: string) => {
         const key = a < b ? `${a}|${b}` : `${b}|${a}`;
@@ -103,10 +109,11 @@ export function buildConceptMap(topics: Topic[], books: Book[]) {
     // stands in for the group and the group's other topics hang from it.
     const groupOf = (t: Topic) => t.data.menuGroup ?? "Otros";
     const groupNode = new Map<string, string>();
-    for (const g of new Set(topics.map(groupOf))) {
+    const groups = [...new Set(topics.map(groupOf))];
+    for (const g of groups) {
         const same = topics.find((t) => groupOf(t) === g && prepare(t.data.title) === prepare(g));
         groupNode.set(g, same ? `t:${same.id}` : `g:${g}`);
-        if (!same) nodes.push({ id: `g:${g}`, type: "group", label: g });
+        if (!same) nodes.push({ id: `g:${g}`, type: "group", label: g, group: groups.indexOf(g) });
     }
 
     const cards: { id: string; owner: string; text: string }[] = [];
@@ -118,7 +125,8 @@ export function buildConceptMap(topics: Topic[], books: Book[]) {
         const book = books.find((b) => b.topics.includes(topic.id));
         const pdf = (key: string) => (book?.at[key] ? `${book.url}#page=${book.at[key]}` : undefined);
         const tid = `t:${topic.id}`;
-        nodes.push({ id: tid, type: "topic", label: topic.data.title, topic: ti, web: `/teoria/${topic.id}/`, pdf: pdf(topic.id) });
+        const group = groups.indexOf(groupOf(topic));
+        nodes.push({ id: tid, type: "topic", label: topic.data.title, group, topic: ti, web: `/teoria/${topic.id}/`, pdf: pdf(topic.id) });
         link(groupNode.get(groupOf(topic))!, tid);
         topic.data.sections.forEach((section, j) =>
             section.items.forEach((item, k) => {
@@ -126,8 +134,10 @@ export function buildConceptMap(topics: Topic[], books: Book[]) {
                 const isConcept = CONCEPT_KINDS.has(item.kind);
                 if (isConcept) {
                     nodes.push({
-                        id, type: "concept", label: plainTitle(item.title),
-                        topic: ti, kind: item.kind, where: section.title,
+                        id, type: "concept",
+                        // "Definición: u · v" says nothing out of its section.
+                        label: plainTitle(item.title.replace(/^Definición(?=:)/, section.title)),
+                        group, topic: ti, kind: item.kind, where: section.title,
                         web: `/teoria/${topic.id}/#${slugify(section.title)}-${k + 1}`, pdf: pdf(`${topic.id}-${j}-${k}`),
                     });
                     link(tid, id);
@@ -162,9 +172,27 @@ export function buildConceptMap(topics: Topic[], books: Book[]) {
                 // Keep the map simple: a mention across topics links the two topics, not their cards.
                 // "Función exponencial" names "Asíntota horizontal", so "Funciones elementales" links to "Límites".
                 if (topicOf.get(id) === card.owner) link(card.id, id);
-                else link(card.owner, topicOf.get(id)!);
+                else {
+                    link(card.owner, topicOf.get(id)!);
+                    mentions.add(`${card.owner}|${topicOf.get(id)!}`);
+                }
+                if (card.id !== id && card.id !== card.owner) mentions.add(`${card.id}|${id}`);
             }
         }
 
-    return { topics: topics.map((t) => t.data.title), nodes, links };
+    // What names something rests on it. When two topics name each other, the first one in the site's
+    // order is the base, and their concepts follow; inside a topic nothing rests on a later card.
+    const order = new Map(nodes.map((n, i) => [n.id, i]));
+    const uses = [...mentions].map((key) => key.split("|") as [string, string]).filter(([from, to]) => {
+        const [a, b] = [topicOf.get(from) ?? from, topicOf.get(to) ?? to];
+        if (a === b) return order.get(to)! < order.get(from)!;
+        if (IN_PASSING.has(`${a}|${b}`)) return false;
+        return !mentions.has(`${b}|${a}`) || order.get(b)! < order.get(a)!;
+    });
+
+    return {
+        topics: topics.map((t) => t.data.title),
+        groups: groups.map((g) => ({ title: g, node: groupNode.get(g)! })),
+        nodes, links, uses,
+    };
 }
