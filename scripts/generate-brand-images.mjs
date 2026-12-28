@@ -36,7 +36,9 @@ function chrome(html, ...args) {
 }
 
 // ---- Icons ----
-// The logo centred on an ink square; `scale` is its width relative to the square.
+// Pure black and white, like logo.png, not the site's softer ink and paper.
+const ICON_BG = '#000000', ICON_LOGO = '#ffffff';
+// The logo centred on a black square; `scale` is its width relative to the square.
 const logoAt = (size, scale) => {
   const k = (size * scale) / LOGO_BOX.w;
   return [k, (size - LOGO_BOX.w * k) / 2 - LOGO_BOX.x * k, (size - LOGO_BOX.h * k) / 2 - LOGO_BOX.y * k].map(n => +n.toFixed(4));
@@ -55,8 +57,8 @@ const dom = chrome(`<body><script>
   document.body.textContent = ${JSON.stringify(icons)}.map(({ size, radius, at: [k, x, y] }) => {
     const c = Object.assign(document.createElement('canvas'), { width: size, height: size });
     const g = c.getContext('2d');
-    g.fillStyle = '${INK}'; g.beginPath(); g.roundRect(0, 0, size, size, size * radius); g.fill();
-    g.setTransform(k, 0, 0, k, x, y); g.fillStyle = '${PAPER}'; g.fill(new Path2D('${LOGO}'), 'evenodd');
+    g.fillStyle = '${ICON_BG}'; g.beginPath(); g.roundRect(0, 0, size, size, size * radius); g.fill();
+    g.setTransform(k, 0, 0, k, x, y); g.fillStyle = '${ICON_LOGO}'; g.fill(new Path2D('${LOGO}'), 'evenodd');
     return c.toDataURL().split(',')[1];
   }).join(' ');
 </script>`, '--dump-dom');
@@ -86,8 +88,8 @@ fs.writeFileSync(pub('favicon/favicon.ico'), ico);
 
 const [k, x, y] = logoAt(100, 0.68);
 fs.writeFileSync(pub('favicon/favicon.svg'),
-  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="${INK}"/>` +
-  `<path fill="${PAPER}" fill-rule="evenodd" transform="matrix(${k} 0 0 ${k} ${x} ${y})" d="${LOGO}"/></svg>\n`);
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><rect width="100" height="100" rx="20" fill="${ICON_BG}"/>` +
+  `<path fill="${ICON_LOGO}" fill-rule="evenodd" transform="matrix(${k} 0 0 ${k} ${x} ${y})" d="${LOGO}"/></svg>\n`);
 
 // ---- Share image: the home page hero, with its cubic and tangent lines ----
 const font = (name, file) => `@font-face { font-family: ${name}; font-weight: 200 900; src: url("${

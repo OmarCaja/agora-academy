@@ -13,7 +13,7 @@ export const GET = () =>
         short_name: SHORT_NAME,
         start_url: "/",
         icons: [icon(192, "any"), icon(192, "maskable"), icon(512, "any"), icon(512, "maskable")],
-        theme_color: "#1f1f1f",
-        background_color: "#1f1f1f",
+        theme_color: "#000000",
+        background_color: "#000000",
         display: "standalone",
     });
