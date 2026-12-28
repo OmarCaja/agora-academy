@@ -1,6 +1,6 @@
 ---
 import { Icon } from "astro-icon/components";
-import { SITE_NAME, SHORT_NAME } from "../data/site";
+import { SITE_NAME } from "../data/site";
 ---
 
 <header class="global-nav">
@@ -19,7 +19,6 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
                         fill="currentColor"></path>
                 </g>
             </svg>
-            <span>{SHORT_NAME.toUpperCase()}</span>
         </a>
 
         <nav class="nav-links" aria-label="Secciones principales">
@@ -97,15 +96,9 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
     .nav-logo {
         display: inline-flex;
         align-items: center;
-        gap: 8px;
+        min-width: 44px;
         min-height: 44px;
         margin-right: auto;
-        font-family: var(--font-display);
-        font-weight: 700;
-        font-size: 1.375rem;
-        letter-spacing: 0.02em;
-        color: var(--text-primary);
-        text-decoration: none;
     }
 
     .nav-logo-svg {
@@ -147,12 +140,8 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
         border: none;
         border-radius: var(--radius);
         cursor: pointer;
-        transition: background var(--transition), transform 0.1s ease-out;
+        transition: transform 0.1s ease-out;
         -webkit-tap-highlight-color: transparent;
-    }
-
-    .nav-btn:hover {
-        background: var(--bg-secondary);
     }
 
     .nav-btn:active {
