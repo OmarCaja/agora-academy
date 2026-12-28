@@ -77,13 +77,25 @@ Use graphs for things that are visual (function shapes, asymptotes, limits, tang
 
 Inside JSON strings use single quotes for the attributes. `alt` is required.
 
-## 6. Validate
+### Interactive figure
+
+A card about something that changes with a parameter (coefficients, an angle, a point that moves) can have an interactive figure instead of an image on the web: `"figure": "<name>"` in the item. The existing ones are in `src/scripts/figures.js`, whose header explains how to declare another (sliders, marks and what it says in words). Keep the image in the card: the book PDF prints it. At most one or two per topic, where moving it teaches something.
+
+## 6. Link the exercises
+
+Theory pages list the exams that practise them, and exams list their theory, from `theoryOfSheets` in `src/data/exercises.ts`. For a new topic, look for sheets that already practise it and add its slug to their entries:
 
 ```bash
-pnpm build
+grep -rli "<palabra clave>" exercises-src
 ```
 
-The build fails on schema errors (missing `title`, wrong types) and on broken LaTeX, including undefined commands («Broken KaTeX formulas in: teoria/<slug>/index.html»). To see which formulas, `grep -o 'katex-error[^>]*>[^<]*' dist/teoria/<slug>/index.html` (the `title` holds KaTeX's message); in `pnpm dev` they show as red source text.
+## 7. Validate
+
+```bash
+pnpm check && pnpm build
+```
+
+`pnpm check` fails on cards without `kind` or statement. The build fails on schema errors (missing `title`, wrong types) and on broken LaTeX, including undefined commands («Broken KaTeX formulas in: teoria/<slug>/index.html»). To see which formulas, `grep -o 'katex-error[^>]*>[^<]*' dist/teoria/<slug>/index.html` (the `title` holds KaTeX's message); in `pnpm dev` they show as red source text.
 
 Optionally look at the page with `pnpm dev` at `/teoria/<slug>`, in light and dark theme.
 
@@ -118,7 +130,7 @@ Then regenerate all book PDFs so every book containing the topic matches the sit
 pnpm books
 ```
 
-## 7. Report to the user
+## 8. Report to the user
 
 Reply briefly with the file path, the URL (`/teoria/<slug>`), the sections created, the topics it links to on the concept map (and any link fixed) and the decisions made without asking (level, group, order, graphs).
 

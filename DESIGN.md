@@ -57,7 +57,6 @@ With one ink, fill, line and weight do the work. Each mark has a job.
 |---|---|---|
 | Solid ink, or an underline | `--accent` | You can press it: buttons, links |
 | Grey highlighter | `--marker` | Definitions, and "you are here" (nav, contents, open course) |
-| Margin line | `--accent` | Separates the kind of card from its text |
 | Ink frame | `--accent` border | The formula of a theorem: the result to remember |
 | Squares | `--grid` | The plane of the interactive figures, never behind reading text |
 
@@ -71,7 +70,7 @@ With one ink, fill, line and weight do the work. Each mark has a job.
 ## Layout
 
 - One shell of 1200px. Document pages (`.doc`) put the search and contents in a sticky 264px column from 1000px; on phones the contents fold into one row.
-- Theory pages draw the margin line from 760px: the kind of card (Definición, Teorema...) on its left, the text on its right. On phones the kind goes above the title.
+- The kind of a theory card (Definición, Teorema...) goes after its title, small and muted, on the web and in the books. The text uses the full column: no empty margin on its left.
 - Lists are ruled rows on the page, not cards. A box is only for a control, a formula, the map and the figure's readout.
 - `--radius` (8px) is for controls and those boxes. No shadows, gradients, blur or translucency.
 - Nothing scrolls sideways at 320px except long formulas, inside their own box.

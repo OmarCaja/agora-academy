@@ -18,9 +18,11 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import katex from 'katex';
+import { PDFDocument } from 'pdf-lib';
 import { fail, escapeHtml, findChrome } from '../../../../scripts/pdf.mjs';
 import { SITE_NAME, SITE_URL, ADDRESS } from '../../../../src/data/site.ts';
 import { levelTitleOverrides, subjects } from '../../../../src/data/exercises.ts';
+import { spaceRows } from '../../../../src/utils/math.ts';
 import { sheetTitle, sheetToHtml } from '../../../../src/utils/sheet.ts';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..');
@@ -41,7 +43,7 @@ function parseArgs(argv) {
 const failedEquations = [];
 function tex(src, displayMode) {
   try {
-    return katex.renderToString(src, { displayMode, throwOnError: true });
+    return katex.renderToString(spaceRows(src), { displayMode, throwOnError: true });
   } catch (e) {
     failedEquations.push(src);
     return `<code class="tex-error">${escapeHtml(src)}</code>`;
@@ -64,31 +66,35 @@ const toHtml = (md, baseDir) => sheetToHtml(md, {
 // academy link on the left and the logo on the right, repeated on every page
 // (a <thead> repeats on each printed page in Chrome). Footer: creation date
 // (dd/mm/yyyy) on the left, page number on the right.
-function page(title, body) {
-  const date = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
+function page(title, created, body) {
+  const date = created.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const katexCss = pathToFileURL(path.join(root, 'node_modules/katex/dist/katex.min.css')).href;
   const logo = pathToFileURL(path.join(root, 'public/favicon/logo.png')).href;
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <link rel="stylesheet" href="${katexCss}">
 <style>
-  @page { size: A4; margin: 15mm 25.4mm 18mm;
+  @page { size: A4; margin: 14mm 20mm 17mm;
     @bottom-left { content: "${date}"; font: 10pt Arial, Helvetica, sans-serif; }
     @bottom-right { content: counter(page); font: 10pt Arial, Helvetica, sans-serif; } }
-  body { margin: 0; font: 11pt/1.15 Arial, Helvetica, sans-serif; color: #000; }
+  /* --gap scales the space between blocks and exercises: see the script below. */
+  body { --gap: 1; margin: 0; width: 170mm; font: 11pt/1.15 Arial, Helvetica, sans-serif; color: #000; }
   table.layout { width: 100%; border-collapse: collapse; }
   table.layout > * > tr > td { padding: 0; }
-  .header { padding-left: 4pt; display: flex; justify-content: space-between; align-items: center; padding-bottom: 8mm; }
+  .header { padding-left: 4pt; display: flex; justify-content: space-between; align-items: center; padding-bottom: 6mm; }
   .header a { color: inherit; }
   .header img { width: 36px; height: 36px; }
-  h1 { font-size: 24pt; margin: 6pt 0 12pt; }
+  h1 { font-size: 24pt; margin: 6pt 0 2pt; }
+  .course { font-size: 13pt; margin: 0 0 12pt; }
   h2 { font-size: 15pt; margin: 0 0 12pt; }
-  h3 { font-size: 14pt; margin: 16pt 0 8pt; break-after: avoid; }
-  p, ul, ol { margin: 0 0 6pt; }
+  * + h2 { margin-top: calc(var(--gap) * 18pt); }
+  h3 { font-size: 14pt; margin: calc(var(--gap) * 16pt) 0 calc(var(--gap) * 8pt); break-after: avoid; }
+  p, ul, ol { margin: 0 0 calc(var(--gap) * 6pt); }
   ul, ol { padding-left: 20pt; }
   ul { list-style: none; padding-left: 10pt; }
-  li { margin-bottom: 4pt; }
-  .display { margin: 6pt 0; break-inside: avoid; }
+  li { margin-bottom: calc(var(--gap) * 4pt); }
+  .katex-display { margin: calc(var(--gap) * 1em) 0; }
+  .display { margin: calc(var(--gap) * 6pt) 0; break-inside: avoid; }
   .figure { margin: 6pt 0; text-align: center; break-inside: avoid; }
   .figure img { max-width: 100%; max-height: 90mm; }
   p:has(+ .display) { break-after: avoid; }
@@ -100,17 +106,33 @@ function page(title, body) {
 <thead><tr><td><div class="header"><a href="${SITE_URL}/">${escapeHtml(SITE_NAME)} - ${ADDRESS.city}</a><img src="${logo}" alt=""></div></td></tr></thead>
 <tbody><tr><td>
 ${body}
-</td></tr></tbody></table></body></html>`;
+</td></tr></tbody></table>
+<script>
+  // Statements or solutions that spill a few lines onto one more page are tightened until they fit;
+  // if they still don't, they keep the normal spacing.
+  const mm = document.body.offsetWidth / 170;
+  const room = (297 - 14 - 17) * mm - document.querySelector('.header').offsetHeight;
+  for (const part of document.querySelectorAll('.part')) {
+    const pages = () => part.offsetHeight / (room * 0.98); // 2 %: what page breaks waste
+    const natural = pages();
+    if (natural < 1 || natural % 1 > 0.35) continue;
+    const fits = [0.85, 0.7, 0.55, 0.45].some(gap => {
+      part.style.setProperty('--gap', gap);
+      return pages() <= Math.floor(natural);
+    });
+    if (!fits) part.style.removeProperty('--gap');
+  }
+</script></body></html>`;
 }
 
 // The PDF's title (Chrome takes it from <title>; Google shows it in search
 // results): "<first # heading> (<n>) - <course>", e.g.
-// "Examen de matrices (3) - 2º Bachillerato". `rel` is the sheet's folder
-// relative to public/ejercicios.
-function pdfTitle(markdown, rel, name) {
+// "Examen de matrices (3) - 2º Bachillerato". The first page prints both parts.
+// `rel` is the sheet's folder relative to public/ejercicios.
+function titleParts(markdown, rel, name) {
   const parts = rel.split(path.sep);
   const level = subjects.some(s => s.dir && s.dir === parts[0]) ? parts[1] : parts[0];
-  return `${sheetTitle(markdown.match(/^# (.+)$/m)?.[1].trim() ?? name, name)} - ${levelTitleOverrides[level] ?? level}`;
+  return [sheetTitle(markdown.match(/^# (.+)$/m)?.[1].trim() ?? name, name), levelTitleOverrides[level] ?? level];
 }
 
 function nextName(outDir, base) {
@@ -150,7 +172,17 @@ if (rerender) {
 fs.mkdirSync(outDir, { recursive: true });
 const pdfPath = path.join(outDir, name + '.pdf');
 
-const html = page(pdfTitle(markdown, path.relative(PUBLIC_DIR, outDir), name), toHtml(markdown, path.dirname(source)));
+// Rendering a sheet again keeps the date it was created.
+const loadPdf = () => PDFDocument.load(fs.readFileSync(pdfPath), { updateMetadata: false });
+const created = (rerender && fs.existsSync(pdfPath) && (await loadPdf()).getCreationDate()) || new Date();
+const [title, course] = titleParts(markdown, path.relative(PUBLIC_DIR, outDir), name);
+// The statements and the solutions, which start on a new page.
+const body = toHtml(markdown, path.dirname(source))
+  .replace(/<h1>.*?<\/h1>/, `<h1>${escapeHtml(title)}</h1>\n<p class="course">${escapeHtml(course)}</p>`)
+  .split('<div class="page-break"></div>')
+  .map(part => `<div class="part">${part}</div>`)
+  .join('<div class="page-break"></div>');
+const html = page(`${title} - ${course}`, created, body);
 const htmlPath = args.html ? path.join(outDir, name + '.html') : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'agora-')), name + '.html');
 fs.writeFileSync(htmlPath, html);
 
@@ -159,6 +191,11 @@ execFileSync(CHROME, [
   `--print-to-pdf=${pdfPath}`, pathToFileURL(htmlPath).href,
 ], { stdio: 'pipe' });
 if (!fs.existsSync(pdfPath)) fail('Chrome did not produce the PDF.');
+const pdf = await loadPdf();
+pdf.setAuthor(SITE_NAME);
+pdf.setLanguage('es');
+pdf.setCreationDate(created);
+fs.writeFileSync(pdfPath, await pdf.save());
 
 const sourcePath = path.join(SOURCE_DIR, path.relative(PUBLIC_DIR, outDir), name + '.md');
 if (!rerender) {

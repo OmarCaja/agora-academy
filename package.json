@@ -14,7 +14,6 @@
     "@astrojs/sitemap": "3.7.6",
     "@fontsource-variable/atkinson-hyperlegible-next": "^6.0.0",
     "@fontsource-variable/gabarito": "^6.0.0",
-    "@fontsource/space-mono": "^5.3.0",
     "@iconify-json/ph": "^1.2.2",
     "astro": "7.4.13",
     "astro-icon": "^1.2.0",

@@ -53,13 +53,14 @@ Pass `--base` when the folder is new or mixes bases (e.g. `1-bach/examenes/`). T
 Write the document to a temporary file (in the scratchpad if there is one) following these rules exactly, because the generator parses them for layout. Headings and labels below are literal Spanish text the generator expects.
 
 **Structure**
-- First line: the title with `# `. E.g. `# Examen de matrices` or `# Ejercicios de números enteros`.
+- First line: the title with `# `. E.g. `# Examen de matrices` or `# Ejercicios de números enteros`. Don't write the number or the course: the script prints them («Examen de matrices (3)», «2º Bachillerato»).
 - Each exercise with `### `. Exams: `### Ejercicio N (X puntos) - Tema breve`. Exercise sheets: `### Ejercicio N - Tema breve` (no points).
 - Sub-questions as a list: `- **a) (0,75p)** statement` in exams, `- **a)** statement` in exercise sheets.
-- Exams total 10 points unless told otherwise. Use a decimal comma (0,75) and check the points add up.
+- Exams total 10 points unless told otherwise. Use a decimal comma (0,75). `pnpm check` fails if the sub-questions don't add up to their exercise or the exam to 10; an exam that lets the student choose exercises adds up to more and needs a line of instructions under the title saying so.
 
 **Solutions**
-- After the last statement, a line containing only `---` (page break) and then `## Resolución`.
+- Statements and solutions go in the same PDF: the sheets are for practising on screen, nobody prints them, so no space for name or mark.
+- After the last statement, a line containing only `---` (page break, so the solutions start on a new page) and then `## Resolución`.
 - Each solution with `### Solución Ejercicio N` and each sub-question starting with `**a)**`.
 - Show the intermediate steps.
 
@@ -96,7 +97,7 @@ node .claude/skills/generate-exercises/scripts/render.mjs \
 
 It prints a JSON summary (`name`, `pdfPath`, `sourcePath`, `failedEquations`). A new sheet never overwrites: it always picks the next free number, and its Markdown is saved to `sourcePath` (`exercises-src/<level>/<topic>/<name>.md`). `--out` must be inside `public/ejercicios`. `--html` keeps the intermediate HTML next to the PDF for debugging (delete it afterwards, it must not be published).
 
-To fix or change an existing sheet, edit its file in `exercises-src/` and render it again with only `--file`; that overwrites its PDF:
+To fix or change an existing sheet, edit its file in `exercises-src/` and render it again with only `--file`; that overwrites its PDF and keeps its creation date:
 
 ```bash
 node .claude/skills/generate-exercises/scripts/render.mjs --file exercises-src/2-bach/matrices/matrices-3.md
@@ -104,7 +105,7 @@ node .claude/skills/generate-exercises/scripts/render.mjs --file exercises-src/2
 
 If `failedEquations` is not empty (exit code 2), those formulas show as red code in the PDF: fix the LaTeX in the `exercises-src/` file and re-render it as above.
 
-Then check the layout by turning every page into a PNG and looking at them (run it from the scratchpad, it writes `pg1.png`, `pg2.png`… in the current directory):
+The script tightens the spacing of statements or solutions that spill a few lines onto one more page. Then check the layout by turning every page into a PNG and looking at them (run it from the scratchpad, it writes `pg1.png`, `pg2.png`… in the current directory):
 
 ```bash
 swift <repo>/.claude/skills/generate-exercises/scripts/preview.swift <pdf>

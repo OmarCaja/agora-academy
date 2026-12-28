@@ -15,14 +15,14 @@ Book text (title) is Spanish (Spain); this skill and the code are English.
 
 You need the **topics** (or a course to derive them from), and a **title**. Never mention a course or level (ESO, Bachillerato…) in the book.
 
-List the available topics with their group and order:
+List the available topics with their group, order and courses:
 
 ```bash
-for f in src/content/topics/*.json; do node -e "const d=require('./$f');console.log('$f'.slice(19,-5),'|',d.title,'|',d.menuGroup,'|',d.menuOrder)"; done
+for f in src/content/topics/*.json; do node -e "const d=require('./$f');console.log('$f'.slice(19,-5),'|',d.title,'|',d.menuGroup,'|',d.menuOrder,'|',d.levels.join(' '))"; done
 ```
 
 - **Topics named by the user**: map them to slugs (e.g. «límites» → `limites`).
-- **A whole course or group**: topic JSON has no course field. Propose the topic list from the content (or a `menuGroup`) and confirm it with the user before building.
+- **A whole course or group**: every topic lists its courses in `levels` (`levelOrder` keys, e.g. `"2-bach"`) and its block in `menuGroup`. Take the topics from there, and confirm the list with the user before building, since a whole course can be long.
 - **Title**: if the user gives none, build it from the topic titles («Matrices y determinantes»). For many topics, use the group («Álgebra»).
 - Don't ask about anything else: decide it and mention it at the end.
 
@@ -46,12 +46,10 @@ A `Warning: N formula(s) failed to render` means broken LaTeX in a topic: rerun 
 
 ## 5. Check the PDF
 
-Render the cover, the table of contents and one content page and look at them:
+Turn the pages into PNGs (`pg1.png`, `pg2.png`…, written to the current directory, so run it from the scratchpad; macOS only) and look at the cover, the table of contents and some content pages:
 
 ```bash
-python3 -c "
-import fitz; d = fitz.open('public/libros/matrices-determinantes.pdf'); print(d.page_count, 'pages')
-for i in (0, 1, d.page_count // 2): d[i].get_pixmap(dpi=60).save(f'<scratchpad>/book-p{i+1}.png')"
+swift <repo>/.claude/skills/generate-exercises/scripts/preview.swift <repo>/public/libros/matrices-determinantes.pdf
 ```
 
 Check: the title fits the cover without awkward breaks, every chapter and section is in the index with a page number, and the header shows the right chapter name.

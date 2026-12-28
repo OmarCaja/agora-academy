@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import fs from "node:fs";
 import { discoverAllExercises, formatDefaultTitle, theoryOf } from "../src/utils/discoverExercises.ts";
 import { FIGURES, normalWithin, quadratic } from "../src/scripts/figures.js";
+import { spaceRows } from "../src/utils/math.ts";
 import { parseSheet, readSheet, sheetSource } from "../src/utils/sheet.ts";
 import { byRank } from "../src/utils/sort.ts";
 import { BOOKS } from "../src/data/books.ts";
@@ -50,16 +51,32 @@ assert.deepEqual(parsed.parts, [
 const sheetIds = Object.values(discoverAllExercises()).flatMap((l) => l.topics.flatMap((t) => t.pdfs.map((s) => s.id)));
 for (const id of sheetIds) {
     assert.ok(fs.existsSync(sheetSource(id)), `sheet without source: ${sheetSource(id)}`);
-    const { exercises } = readSheet(id);
+    const { exercises, parts } = readSheet(id);
     assert.deepEqual(exercises.map((e) => e.number), exercises.map((_, i) => i + 1), `${id}: exercises out of order`);
     const solved = exercises.filter((e) => e.solution).length;
     assert.ok(exercises.length > 0 && (solved === 0 || solved === exercises.length), `${id}: ${solved} solutions for ${exercises.length} exercises`);
+    // Exams: the sub-questions add up to their exercise, and the exercises to 10 unless the sheet has
+    // instructions (which let the student choose exercises).
+    const marks = (s = "") => Math.round(100 * parseFloat(s.replace(",", ".")));
+    const total = exercises.reduce((sum, e) => sum + (e.points ? marks(e.points) : 0), 0);
+    for (const e of exercises.filter((e) => e.points)) {
+        const parts = [...e.statement.matchAll(/\(([\d,]+)p\)/g)].reduce((sum, m) => sum + marks(m[1]), 0);
+        assert.ok(!parts || parts === marks(e.points), `${id}: exercise ${e.number} is worth ${e.points} but its parts add up to ${parts / 100}`);
+    }
+    assert.ok(!total || total === 1000 || parts.some((p) => typeof p === "string"), `${id}: the exam adds up to ${total / 100} points, not 10`);
     assert.ok(theoryOf(id).length > 0, `theoryOfSheets (src/data/exercises.ts): no theory topic for ${id}`);
 }
 for (const [key, topics] of Object.entries(theoryOfSheets)) {
     assert.ok(sheetIds.some((id) => id === key || id.startsWith(`${key}/`) || id.replace(/-\d+$/, "") === key), `theoryOfSheets: no sheet matches ${key}`);
     for (const t of topics) assert.ok(fs.existsSync(`src/content/topics/${t}.json`), `theoryOfSheets: no topic ${t} (${key})`);
 }
+
+// Matrices: rows with fractions, or with another matrix, are spaced; the rest are left alone.
+assert.equal(spaceRows("\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}"), "\\begin{pmatrix} 1 \\\\ 2 \\end{pmatrix}");
+assert.equal(
+    spaceRows("\\begin{cases} \\begin{pmatrix} \\frac12 \\\\ 2 \\end{pmatrix} \\\\ x \\end{cases}"),
+    "\\begin{cases} \\begin{pmatrix} \\frac12 \\\\[0.40em] 2 \\end{pmatrix} \\\\[1.15em] x \\end{cases}",
+);
 
 // Interactive figures: the words and the area they show.
 assert.equal(quadratic(1, -4, 3), "x² − 4x + 3");

@@ -21,6 +21,7 @@ import { parseArgs } from 'node:util';
 import { renderMath } from '../src/utils/math.ts';
 import { SITE_NAME, SITE_URL, ADDRESS } from '../src/data/site.ts';
 import { KIND_LABELS } from '../src/data/itemKinds.ts';
+import { theoryOfSheets } from '../src/data/exercises.ts';
 import { PDFDocument, PDFName, PDFHexString } from 'pdf-lib';
 import { fail, escapeHtml as esc, findChrome } from './pdf.mjs';
 
@@ -31,8 +32,12 @@ const CHROME = findChrome();
 // Topic HTML references images site-relative (/ejemplos/...); the server below serves the
 // project root, so point them at /public/.
 // Paged.js drops whitespace-only text nodes, so a plain space between a tag and a
-// formula (`</strong> $x$`) vanishes; a non-breaking space survives.
-const content = s => renderMath(s.replace(/(<\/\w+>) (?=\$)|(\$) (?=<\w)/g, '$1$2 ')).replace(/src=(["'])\//g, 'src=$1/public/');
+// formula (`</strong> $x$`) vanishes; a non-breaking space survives (the zero-width one lets the line break).
+// Punctuation stays on the line of a short formula: «($\pi$),» never leaves «),» alone.
+const content = s => renderMath(s
+  .replace(/\$\$.*?\$\$|([(«¿]*)\$([^$]*)\$([),.;:»?]*)/g, (whole, before = '', formula, after) =>
+    formula && before + after && formula.length <= 40 ? `<span class="together">${whole}</span>` : whole)
+  .replace(/(<\/\w+>) (?=\$|<\w)|((?<!\$)\$) (?=<\w)/g, '$1$2\u00a0\u200b')).replace(/src=(["'])\//g, 'src=$1/public/');
 
 const { values: args } = parseArgs({ options: {
   topics: { type: 'string' }, title: { type: 'string' },
@@ -42,8 +47,24 @@ const books = JSON.parse(fs.readFileSync(BOOKS, 'utf8'));
 const writeBooks = () => fs.writeFileSync(BOOKS, '[\n' + books.map(({ at, ...rest }) =>
   JSON.stringify(rest, null, 2).replace(/\n}$/, `,\n  "at": ${JSON.stringify(at ?? {})}\n}`).replace(/^/gm, '  ')).join(',\n') + '\n]\n');
 
+// Cover drawing: the cubic of the home page with its tangent lines (components/TangentFigure.astro).
+const f = x => x ** 3 / 8 - (3 * x) / 2, df = x => (3 * x * x) / 8 - 3 / 2;
+const tangent = (a, cls) => `<line class="${cls}" x1="-30" y1="${-(f(a) + df(a) * (-30 - a))}" x2="30" y2="${-(f(a) + df(a) * (30 - a))}"/>`;
+const coverFigure = `<svg viewBox="-5.25 -4 10.5 8.4">
+  <defs><pattern id="squares" width="0.5" height="0.5" patternUnits="userSpaceOnUse"><path class="square" d="M0.5 0H0V0.5"/></pattern></defs>
+  <rect x="-5.25" y="-4" width="10.5" height="8.4" fill="url(#squares)"/>
+  <line class="axis" x1="-6" y1="0" x2="6" y2="0"/><line class="axis" x1="0" y1="-5" x2="0" y2="5"/>
+  ${Array.from({ length: 41 }, (_, i) => tangent(-4 + i * 0.2, 'tangent')).join('')}
+  <polyline class="curve" points="${Array.from({ length: 121 }, (_, i) => -4.5 + i * 0.075).map(x => `${x.toFixed(3)},${(-f(x)).toFixed(3)}`).join(' ')}"/>
+  ${tangent(3, 'active')}<circle cx="3" cy="${-f(3)}" r="0.14"/>
+</svg>`;
+
 if (args.all) {
-  for (const book of books) Object.assign(book, await buildBook(book, args.html));
+  // Four at a time: each one runs its own Chrome.
+  const queue = [...books];
+  await Promise.all(Array.from({ length: 4 }, async () => {
+    for (let book; (book = queue.shift()); ) Object.assign(book, await buildBook(book, args.html));
+  }));
   writeBooks();
 } else {
   if (!args.topics || !args.title || !args.out) {
@@ -71,23 +92,32 @@ async function buildBook(book, keepHtml) {
       <ol>${ch.sections.map((sec, j) => `<li><a href="#${id(ch, j)}"><span>${content(sec.title)}</span></a></li>`).join('')}</ol>
     </li>`).join('');
 
+  // The parts of a card that a page break never splits. A title stays with what follows it.
+  const itemBlocks = it => {
+    const title = `<h3><span>${content(it.title)}</span>${it.kind ? `<em class="kind">${KIND_LABELS[it.kind]}</em>` : ''}</h3>`;
+    const [first = '', ...rest] = [
+      it.description && `<div class="description">${content(it.description)}</div>`,
+      it.formula && `<div class="formula">${content(it.formula)}</div>`,
+      it.example && `${it.kind === 'ejemplo' ? '' : '<p class="label">Ejemplo</p>'}<div class="example">${content(it.example)}</div>`,
+    ].filter(Boolean);
+    return [title + first, ...rest];
+  };
+  // Chapters whose theory page lists exams end with a link to them: the page is always up to date.
+  const practised = new Set(Object.values(theoryOfSheets).flat());
   const body = chapters.map((ch, i) => `
   <section class="chapter">
     <header class="chapter-head" id="${id(ch)}">
-      <p class="chapter-num">Tema ${i + 1}</p>
-      <h1>${esc(ch.title)}</h1>
+      <h1>${i + 1}. ${esc(ch.title)}</h1>
       ${ch.description ? `<p class="chapter-desc">${content(ch.description)}</p>` : ''}
     </header>
     ${ch.sections.map((sec, j) => `
     <h2 id="${id(ch, j)}">${content(sec.title)}</h2>
     ${sec.items.map((it, k) => `
-    <div class="item" id="${id(ch, j, k)}">
-      ${it.kind ? `<p class="kind kind-${it.kind}">${KIND_LABELS[it.kind]}</p>` : ''}
-      <h3>${content(it.title)}</h3>
-      ${it.description ? `<div class="description">${content(it.description)}</div>` : ''}
-      ${it.formula ? `<div class="formula">${content(it.formula)}</div>` : ''}
-      ${it.example ? `<p class="label">Ejemplo:</p><div class="example">${content(it.example)}</div>` : ''}
+    <div class="item is-${it.kind}" id="${id(ch, j, k)}">
+      ${itemBlocks(it).map(block => `<div class="block">${block}</div>`).join('')}
     </div>`).join('')}`).join('')}
+    ${practised.has(ch.slug) ? `<p class="practice">Practica este tema con ejercicios y exámenes resueltos:<br>
+      <a href="${SITE_URL}/teoria/${ch.slug}/#ejercicios-y-examenes">${SITE_URL.replace(/^https?:\/\//, '')}/teoria/${ch.slug}</a></p>` : ''}
   </section>`).join('');
 
   // «Resumen»: each topic's hand-written key points and formulas (`summary` in its JSON).
@@ -119,81 +149,109 @@ async function buildBook(book, keepHtml) {
   const html = `<!doctype html>
   <html lang="es"><head><meta charset="utf-8"><title>${esc(book.title)}</title>
   <link rel="stylesheet" href="/node_modules/katex/dist/katex.min.css">
-  <link rel="stylesheet" href="/node_modules/@fontsource/space-mono/400.css">
-  <link rel="stylesheet" href="/node_modules/@fontsource/space-mono/700.css">
+  <link rel="stylesheet" href="/node_modules/@fontsource-variable/gabarito/index.css">
+  <link rel="stylesheet" href="/node_modules/@fontsource-variable/atkinson-hyperlegible-next/index.css">
   <style>
-    @page { size: A4; margin: 22mm 20mm 20mm;
-      @top-left { content: "${SITE_NAME}"; font: 700 8pt "Space Mono", monospace; border-bottom: 1px solid #1f1f1f; }
-      @top-right { content: string(chapter); font: 8pt "Space Mono", monospace; border-bottom: 1px solid #1f1f1f; }
-      @bottom-left { content: "${SITE_URL.replace(/^https?:\/\//, '')}"; font: 8pt "Space Mono", monospace; color: #666; }
-      @bottom-right { content: counter(page); font: 700 9pt "Space Mono", monospace; } }
+    /* The site's look (DESIGN.md) on paper: one ink, Gabarito for headings and
+       Atkinson for reading, across the full width of the sheet. */
+    @page { size: A4; margin: 22mm 18mm 18mm;
+      @top-left { content: "${SITE_NAME}"; font: 8.5pt "Atkinson Hyperlegible Next Variable", sans-serif; color: #5a5a5a; }
+      @top-right { content: string(chapter); font: 8.5pt "Atkinson Hyperlegible Next Variable", sans-serif; color: #5a5a5a; }
+      @bottom-left { content: "${SITE_URL.replace(/^https?:\/\//, '')}"; font: 8.5pt "Atkinson Hyperlegible Next Variable", sans-serif; color: #5a5a5a; }
+      @bottom-right { content: counter(page); font: 700 10pt "Gabarito Variable", sans-serif; } }
     @page cover { margin: 0; @top-left { content: none; } @top-right { content: none; }
       @bottom-left { content: none; } @bottom-right { content: none; } }
     @page toc { @top-right { content: "Índice"; } }
     @page index { @top-right { content: "Índice de conceptos"; } }
     @page summary { @top-right { content: "Resumen"; } }
 
-    body { font: 10pt/1.55 "Space Mono", monospace; color: #1f1f1f; }
+    body { font: 11pt/1.5 "Atkinson Hyperlegible Next Variable", sans-serif; color: #1f1f1f; }
     a { color: inherit; text-decoration: none; }
+    h1, h2, h3 { font-family: "Gabarito Variable", sans-serif; }
+    h1 { font-size: 30pt; font-weight: 700; line-height: 1.05; letter-spacing: -.015em; margin: 0; }
+    ol { list-style: none; padding: 0; margin: 0; }
+    p { margin: 0; }
 
-    .cover { page: cover; height: 277mm; margin: 10mm; box-sizing: border-box; padding: 30mm 25mm; display: flex; flex-direction: column;
-      border: 3mm solid #1f1f1f; break-after: page; }
-    .cover .brand { display: flex; align-items: center; gap: 5mm; font: 700 12pt "Space Mono", monospace;
-      letter-spacing: .2em; text-transform: uppercase; }
-    .cover .brand img { width: 14mm; margin: 0; }
-    .cover .rule { height: 3mm; background: #1f1f1f; width: 40mm; margin-top: auto; }
-    .cover h1 { font-size: 34pt; line-height: 1.1; margin: 8mm 0 6mm; text-transform: uppercase; }
-    .cover footer { margin-top: 30mm; padding-top: 4mm; border-top: 1px solid #1f1f1f; text-align: right; font-size: 10pt; }
+    .cover { page: cover; position: relative; width: 210mm; height: 297mm; overflow: hidden; background: #f4f4f4; break-after: page; }
+    .cover .brand { position: absolute; left: 20mm; top: 20mm; display: flex; align-items: center; gap: 4mm; font: 700 14pt "Gabarito Variable", sans-serif; }
+    .cover .brand img { width: 12mm; margin: 0; }
+    .cover h1 { position: absolute; left: 20mm; right: 20mm; top: 48mm; font-size: 50pt; font-weight: 800; line-height: .98; letter-spacing: -.025em; text-wrap: balance; }
+    .cover svg { position: absolute; left: 0; bottom: 0; width: 210mm; height: 168mm; }
+    .cover footer { position: absolute; left: 20mm; bottom: 14mm; padding: 1mm 3mm; background: #f4f4f4; }
+    .square { fill: none; stroke: #dedede; stroke-width: .014; }
+    .axis { stroke: #1f1f1f; stroke-width: .016; opacity: .55; }
+    .tangent { stroke: #1f1f1f; stroke-width: .013; opacity: .3; }
+    .curve { fill: none; stroke: #1f1f1f; stroke-width: .06; stroke-linecap: round; }
+    .active { stroke: #1f1f1f; stroke-width: .036; }
+    circle { fill: #1f1f1f; stroke: #f4f4f4; stroke-width: .04; }
 
     .toc { page: toc; break-after: page; }
-    .toc h1 { font-size: 22pt; text-transform: uppercase; margin: 0 0 10mm; }
-    .toc ol { list-style: none; padding: 0; margin: 0; }
-    .toc-chapter { font-weight: 700; font-size: 11pt; margin-bottom: 6mm; }
-    .toc-chapter ol { font-weight: 400; font-size: 9.5pt; margin: 2mm 0 0 6mm; }
-    .summary { page: summary; break-before: page; font-size: 9pt; }
-    .summary h1 { font-size: 22pt; text-transform: uppercase; margin: 0 0 6mm; }
-    .summary h2 { margin-top: 7mm; }
-    .summary .point { border-bottom: 1px solid #1f1f1f; padding: 0 0 2.5mm; margin: 0 0 3mm; break-inside: avoid; }
-    .summary h3 { font-size: 10pt; margin: 0 0 1mm; }
-    .summary .formula { margin: 1.5mm 0 0; padding: 2mm 3mm; }
-    .concept-index { page: index; break-before: page; }
-    .concept-index h1 { font-size: 22pt; text-transform: uppercase; margin: 0 0 8mm; string-set: chapter "Índice de conceptos"; }
-    .concept-index .letter { font-size: 12pt; margin: 5mm 0 1.5mm; padding: .5mm 0 .5mm 4mm; border-bottom: 2px solid #1f1f1f; break-after: avoid; }
-    .concept-index ol { list-style: none; padding: 0; margin: 0; font-size: 9pt; }
-    .concept-index a { display: flex; align-items: baseline; }
-    .concept-index a > span { flex: 1; display: flex; gap: 2mm; align-items: baseline; }
-    .concept-index .t { display: block; }
-    .concept-index a > span::after { content: ""; flex: 1; border-bottom: 1px dotted #1f1f1f; margin: 0 1mm; order: 2; }
-    .concept-index em { font-style: normal; font-size: 7pt; color: #666; text-transform: uppercase; order: 1; white-space: nowrap; }
-    .concept-index a::after { content: target-counter(attr(href), page); }
+    .toc h1 { margin-bottom: 9mm; }
+    .toc-chapter { font: 700 12.5pt "Gabarito Variable", sans-serif; margin-bottom: 5mm; }
+    .toc-chapter ol { font: 10.5pt/1.55 "Atkinson Hyperlegible Next Variable", sans-serif; margin: 1mm 0 0 6mm; }
     .toc a { display: flex; align-items: baseline; }
-    .toc a span { flex: 1; display: flex; }
-    .toc a span::after { content: ""; flex: 1; border-bottom: 1px dotted #1f1f1f; margin: 0 2mm; }
-    .toc a::after { content: target-counter(attr(href), page); }
+    .toc a > span { flex: 1; }
+    .toc a::after { content: target-counter(attr(href), page); font-variant-numeric: tabular-nums; }
 
     .chapter { break-before: page; }
-    .chapter-head { border-bottom: 3px solid #1f1f1f; padding-bottom: 6mm; margin-bottom: 8mm; }
-    .chapter-head h1 { string-set: chapter content(text); font-size: 28pt; text-transform: uppercase; margin: 0 0 4mm; }
-    .chapter-num { font-weight: 700; letter-spacing: .2em; text-transform: uppercase; margin: 10mm 0 2mm; color: #666; }
-    .chapter-desc { margin: 0; color: #444; }
-    h2 { font-size: 14pt; margin: 9mm 0 4mm; padding-left: 3mm; border-left: 3mm solid #1f1f1f; break-after: avoid; }
-    .item { border-bottom: 1px solid #ccc; padding: 4mm 0; break-inside: avoid; }
-    h2 + .item { padding-top: 0; }
-    .item h3 { font-size: 11pt; margin: 0 0 3mm; padding-bottom: 1mm; border-bottom: 2px solid #1f1f1f; display: inline-block; }
-    .formula, .example { background: #f5f5f5; border: 1px solid #1f1f1f; padding: 3mm 4mm; margin: 2mm 0 3mm; overflow: hidden; }
-    .formula .katex-display, .example .katex-display { margin: .3em 0; }
-    .kind { display: table; margin: 0 0 2mm; padding: .3mm 2.5mm; border: 1px solid #1f1f1f; font-size: 7.5pt; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; }
-    .kind-definicion { background: #1f1f1f; color: #fff; }
-    .label { margin: 0; font-size: 8.5pt; font-weight: 700; color: #666; text-transform: uppercase; }
-    .description { color: #333; }
+    .chapter > h2 { margin: 0; }
+    .chapter-head { padding-bottom: 7mm; }
+    .chapter-head h1 { string-set: chapter content(text); margin: 0; }
+    .chapter-desc { margin-top: 3mm; color: #5a5a5a; }
+    .chapter > h2 { font-size: 18pt; font-weight: 700; line-height: 1.15; padding-top: 5mm; padding-bottom: 4mm; break-after: avoid; }
+    .item { padding-bottom: 6mm; }
+    .block, .formula, .practice { break-inside: avoid; }
+    .item h3 { font-size: 12.5pt; font-weight: 700; line-height: 1.3; margin: 0 0 1.5mm; }
+    .is-definicion h3 > span { background: #dcdcdc; padding: .3mm 1.5mm; margin-left: -1.5mm; border-radius: .8mm; }
+    .kind { margin-left: 2.5mm; font: 9pt "Atkinson Hyperlegible Next Variable", sans-serif; color: #5a5a5a; }
+    .formula { background: #f1f1f1; border: 1.2pt solid #f1f1f1; border-radius: 2mm; padding: 2.5mm 4mm; margin: 3mm 0 0; }
+    .is-teorema .formula { background: none; border-color: #1f1f1f; } /* the result to remember */
+    .katex-display { margin: .4em 0; }
+    .label { margin: 3mm 0 .5mm; font-size: 9pt; font-weight: 700; color: #5a5a5a; }
     .description p { margin: 0 0 2mm; }
+    .description ul { margin: 1mm 0; padding-left: 5mm; }
+    .practice { padding-top: 3mm; padding-bottom: 3mm; }
+    .practice a { font-weight: 700; text-decoration: underline; text-underline-offset: 2pt; }
     img { max-width: 100%; height: auto; display: block; margin: 2mm auto; }
     .katex { font-size: 1.08em; }
+    .together { white-space: nowrap; }
+    /* Lines with fractions don't touch: KaTeX's boxes are shorter than what they hold. */
+    .tall { margin-block: .22em; }
+
+    .summary { page: summary; break-before: page; }
+    .summary h1 { margin-bottom: 5mm; }
+    .summary h2 { font-size: 15pt; margin: 7mm 0 3mm; break-after: avoid; }
+    .summary .point { break-inside: avoid; margin: 0 0 3.5mm; }
+    .summary h3 { font-size: 11pt; margin: 0; }
+    .summary .formula { margin-top: 1mm; padding: 1mm 3mm; }
+
+    .concept-index { page: index; break-before: page; }
+    .concept-index h1 { margin-bottom: 6mm; }
+    .concept-index .letter { font-size: 12.5pt; margin: 4mm 0 .5mm; break-after: avoid; }
+    .concept-index a { display: flex; align-items: baseline; }
+    .concept-index a > span { flex: 1; }
+    .concept-index em { font-style: normal; font-size: 8.5pt; color: #5a5a5a; margin-left: 2mm; }
+    .concept-index a::after { content: target-counter(attr(href), page); font-variant-numeric: tabular-nums; }
   </style>
   <script>window.PagedConfig = { auto: false }; new Image().src = '/wait';</script>
   <script src="${PAGEDJS}"></script>
   <script>document.addEventListener('DOMContentLoaded', () =>
-    document.fonts.ready.then(() => PagedPolyfill.preview()).then(() => {
+    document.fonts.ready.then(() => {
+      document.querySelectorAll('.description .katex-base, .example .katex-base').forEach(base => base.classList.toggle('tall', !!base.querySelector('.mfrac')));
+      // Formulas wider than their column shrink to fit it (measured at the width of the page's text).
+      document.body.style.width = '174mm';
+      for (const box of document.querySelectorAll('.formula, .example, .description')) {
+        const style = getComputedStyle(box);
+        const room = box.clientWidth - parseFloat(style.paddingLeft) - parseFloat(style.paddingRight);
+        for (const formula of box.querySelectorAll('.katex-html')) {
+          const widths = [...formula.querySelectorAll(':scope > .katex-base')].map(base => base.getBoundingClientRect().width);
+          const width = formula.closest('.katex-display') ? widths.reduce((a, b) => a + b, 0) : Math.max(...widths);
+          if (width > room) formula.closest('.katex').style.fontSize = (1.08 * 0.99 * room / width).toFixed(3) + 'em';
+        }
+      }
+      document.body.style.width = '';
+      return PagedPolyfill.preview();
+    }).then(() => {
       // Page (0-based, as in the PDF) where every chapter and section heading ended up: the PDF outline.
       const pages = [...document.querySelectorAll('.pagedjs_page')], at = {};
       document.querySelectorAll('.chapter-head[id], h2[id], .item[id], #resumen, #indice-conceptos').forEach(el => {
@@ -204,9 +262,9 @@ async function buildBook(book, keepHtml) {
   </head><body>
   <section class="cover">
     <div class="brand"><img src="/public/favicon/logo.png" alt="">${esc(SITE_NAME)}</div>
-    <div class="rule"></div>
     <h1>${esc(book.title)}</h1>
-    <footer>${ADDRESS.city} · ${year}</footer>
+    ${coverFigure}
+    <footer>${ADDRESS.city}, ${year}</footer>
   </section>
   <nav class="toc"><h1>Índice</h1><ol>${toc}${[summary && ['resumen', 'Resumen'], conceptIndex && ['indice-conceptos', 'Índice de conceptos']]
     .filter(Boolean).map(([href, t]) => `<li class="toc-chapter"><a href="#${href}"><span>${t}</span></a></li>`).join('')}</ol></nav>

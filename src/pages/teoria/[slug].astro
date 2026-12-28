@@ -230,26 +230,4 @@ const topicSchema = {
         box-decoration-break: clone;
         animation: stroke 0.6s 0.3s var(--ease) backwards;
     }
-
-    /* The sheet: margin line, kinds on its left, text on its right. */
-    @media (min-width: 760px) {
-        .theory-section {
-            --margin-col: 136px;
-            --margin-gap: 28px;
-            position: relative;
-        }
-
-        .theory-section::before {
-            content: "";
-            position: absolute;
-            inset: 4px auto 0 var(--margin-col);
-            width: 1.5px;
-            background: var(--accent);
-            opacity: 0.55;
-        }
-
-        .theory-section h2 {
-            padding-left: calc(var(--margin-col) + var(--margin-gap));
-        }
-    }
 </style>

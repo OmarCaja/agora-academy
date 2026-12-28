@@ -38,7 +38,7 @@ const html = (md: string) => sheetToHtml(md, {
 });
 
 const exerciseTitle = (e: Exercise) => `Ejercicio ${e.number}${e.title && `: ${e.title}`}`;
-const total = exercises.reduce((n, e) => n + parseFloat((e.points ?? "0").replace(",", ".")), 0);
+const isExam = exercises.some((e) => e.points); // an exam is out of 10, also when it lets you choose exercises
 const count = `${exercises.length} ${exercises.length === 1 ? "ejercicio" : "ejercicios"}`;
 const solved = exercises.some((e) => e.solution);
 
@@ -56,7 +56,7 @@ const schema = {
     "@type": "LearningResource",
     name: `${title} - ${course}`,
     description,
-    learningResourceType: total ? "Examen" : "Ejercicios",
+    learningResourceType: isExam ? "Examen" : "Ejercicios",
     educationalLevel: course,
     inLanguage: "es",
     isAccessibleForFree: true,
@@ -84,7 +84,7 @@ const schema = {
 
         <Header title={title}>
             <div class="topic-meta">
-                <p>{course}. {count}{total > 0 && `, ${total.toLocaleString("es")} puntos`}.</p>
+                <p>{course}. {count}{isExam && ", 10 puntos"}.</p>
                 <a class="btn btn-line" href={link.url} target="_blank" rel="noopener noreferrer">
                     <Icon name="ph:file-pdf" aria-hidden="true" />
                     Descargar en PDF
