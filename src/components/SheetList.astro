@@ -19,8 +19,9 @@ const { sheets } = Astro.props;
                 <span class="sheet-name">{sheet.name}</span>
                 <span class="sheet-detail">{readSheet(sheet.id).exercises.map((e) => e.title).filter(Boolean).join(", ")}</span>
             </a>
-            <a href={sheet.url} class="sheet-pdf" target="_blank" rel="noopener noreferrer" aria-label={`${sheet.name} en PDF (se abre en una pestaña nueva)`}>
+            <a href={sheet.url} class="btn btn-line sheet-pdf" target="_blank" rel="noopener noreferrer" aria-label={`PDF de ${sheet.name} (se abre en una pestaña nueva)`}>
                 <Icon name="ph:file-pdf" aria-hidden="true" />
+                PDF
             </a>
         </li>
     ))}
@@ -76,27 +77,9 @@ const { sheets } = Astro.props;
     }
 
     .sheet-pdf {
-        display: grid;
-        place-items: center;
         flex-shrink: 0;
-        width: 44px;
-        height: 44px;
-        margin-right: -6px;
-        color: var(--accent);
-        border-radius: var(--radius);
-        transition: background var(--transition), transform 0.1s ease-out;
-    }
-
-    .sheet-pdf:hover {
-        background: var(--bg-secondary);
-    }
-
-    .sheet-pdf:active {
-        transform: scale(0.92);
-    }
-
-    .sheet-pdf :global(svg) {
-        width: 28px;
-        height: 28px;
+        gap: 8px;
+        min-height: 44px;
+        padding: 6px 14px;
     }
 </style>

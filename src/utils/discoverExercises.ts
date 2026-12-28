@@ -32,6 +32,7 @@ const SPANISH_ACCENT_WORDS: Record<string, string> = {
     interes: "interés",
     raices: "raíces",
     matematica: "matemática",
+    programacion: "programación",
 };
 
 export function formatDefaultTitle(slugOrFilename: string): string {
