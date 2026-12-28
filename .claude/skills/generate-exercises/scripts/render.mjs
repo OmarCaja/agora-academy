@@ -69,7 +69,7 @@ function page(title, created, body) {
   const date = created.toLocaleDateString('es-ES', { day: '2-digit', month: '2-digit', year: 'numeric' });
   const katexCss = pathToFileURL(path.join(root, 'node_modules/katex/dist/katex.min.css')).href;
   const font = name => pathToFileURL(path.join(root, `node_modules/@fontsource-variable/${name}/index.css`)).href;
-  const logo = pathToFileURL(path.join(root, 'public/favicon/logo.png')).href;
+  const logo = pathToFileURL(path.join(root, 'public/favicon/favicon.svg')).href;
   return `<!doctype html>
 <html lang="es"><head><meta charset="utf-8"><title>${escapeHtml(title)}</title>
 <link rel="stylesheet" href="${katexCss}">

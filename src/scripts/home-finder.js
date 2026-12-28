@@ -1,13 +1,8 @@
-/**
- * Keyboard shortcut for the home-page search box: "/" and Ctrl/Cmd+K focus it.
- * The form itself submits to /buscar, where the results (web + book PDF links) live.
- */
+/** "/" focuses the home-page search box, whose form opens the search dialog (search-dialog.js). */
 document.addEventListener("keydown", (e) => {
     const input = document.getElementById("finder-input");
-    if (!input) return;
-    const typing = /^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable;
-    if ((!typing && e.key === "/") || ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k")) {
-        e.preventDefault();
-        input.focus();
-    }
+    if (!input || e.key !== "/") return;
+    if (/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || e.target.isContentEditable) return;
+    e.preventDefault();
+    input.focus();
 });

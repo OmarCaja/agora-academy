@@ -72,7 +72,7 @@ With one ink, fill, line and weight do the work. Each mark has a job.
 - One shell of 1200px. Document pages (`.doc`) put the search and contents in a sticky 264px column from 1000px; on phones the contents fold into one row.
 - The kind of a theory card (Definición, Teorema...) goes after its title, small and muted, on the web and in the books. The text uses the full column: no empty margin on its left.
 - Lists are ruled rows on the page, not cards. A box is only for a control, a formula, the map and the figure's readout.
-- `--radius` (8px) is for controls and those boxes. No shadows, gradients, blur or translucency.
+- `--radius` (8px) is for controls and those boxes. No shadows or gradients. Frosted glass (`--glass`, `--glass-raised`, `--glass-blur`) is only for the two things that float over the page: the bar and the search dialog, whose corners are 16px.
 - Nothing scrolls sideways at 320px except long formulas, inside their own box.
 
 ## Motion
@@ -83,7 +83,7 @@ Motion is the marks being made. It has six jobs and nothing else moves:
 - **The highlighter** is drawn from left to right (`.stroke`) when something becomes current: the section in the bar and the contents, an open course, and the card a search result or the map leads to.
 - **Page changes:** the old page leaves in 0.12s and the new one settles in. The bar stays still. If the clicked link holds the title of the page it opens, the text travels to that heading (`scripts/animations.js`).
 - **Figures:** in the theory cards (`MathFigure.astro`) the marks glide to where the reader puts the slider or drags the point. They never move on their own.
-- **Opening:** `<details>` unfold (solutions too), the phone menu comes down from under the bar, the map panel rises. Closing is as quick or quicker.
+- **Opening:** `<details>` unfold (solutions too), the phone menu comes down from under the bar, the map panel rises, the search dialog settles in. Closing is as quick or quicker.
 - **Pressing:** buttons give a little under the finger.
 
 The theme changes in one even crossfade of the whole page. Two durations: `--transition` (0.18s, hover and colour) and `--transition-slow` (0.32s, things that open or travel), both with `--ease`. No scroll reveals, hover lifts, loops or bounces. `prefers-reduced-motion` removes all of it, and what a browser can't animate simply happens at once.

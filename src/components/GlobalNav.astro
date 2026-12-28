@@ -29,7 +29,7 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
             <a href="/mapa/" data-nav-section="/mapa" class="stroke">Mapa de conceptos</a>
         </nav>
 
-        <a href="/buscar/" class="nav-btn" aria-label="Buscar en toda la web" title="Buscar en toda la web">
+        <a href="/buscar/" data-search-open aria-haspopup="dialog" class="nav-btn" aria-label="Buscar en toda la web" title="Buscar en toda la web">
             <Icon name="ph:magnifying-glass" aria-hidden="true" />
         </a>
 
@@ -73,15 +73,6 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
         });
     };
     document.addEventListener("astro:page-load", markCurrentSection);
-
-    // Cmd/Ctrl+K opens the site-wide search from any page without a search box of its own
-    // (the pages that have one focus it instead: see scripts/search.js).
-    document.addEventListener("keydown", (e) => {
-        if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k" && !document.querySelector("#siteSearch, #finder-input")) {
-            e.preventDefault();
-            window.location.assign("/buscar/");
-        }
-    });
 </script>
 
 <style>
@@ -90,7 +81,9 @@ import { SITE_NAME, SHORT_NAME } from "../data/site";
         inset: 0 0 auto;
         height: var(--nav-h);
         z-index: 1001;
-        background: var(--bg-primary);
+        background: var(--glass);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
         border-bottom: 1px solid var(--rule-color);
     }
 

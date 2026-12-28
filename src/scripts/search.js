@@ -15,23 +15,18 @@
 import { matches, parseQuery, prepare, score } from "../utils/searchMatch";
 
 /**
- * Global shortcuts: '/' or Cmd/Ctrl+K focus the search, Escape blurs it (GlobalNav opens the
- * site-wide search with Cmd/Ctrl+K on pages that have no search box). Registered once, at
+ * Shortcuts: '/' focuses the search of the page and Escape blurs it (Cmd/Ctrl+K opens the
+ * site-wide search dialog: search-dialog.js). Registered once, at
  * module scope, and looking the input up on every key, so it also works after view transitions
  * and on the site-wide search page, whose box is driven by global-search.js.
  */
 const handleKeydown = (e) => {
     const input = document.getElementById("siteSearch");
     if (!input) return;
-    const isShortcut = (e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k";
-
     const target = e.target;
     const isTyping = target && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable);
 
     if (!isTyping && e.key === "/") {
-        e.preventDefault();
-        input.focus();
-    } else if (isShortcut) {
         e.preventDefault();
         input.focus();
     } else if (e.key === "Escape" && document.activeElement === input) {

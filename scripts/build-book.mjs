@@ -261,7 +261,7 @@ async function buildBook(book, keepHtml) {
     }).finally(() => fetch('/done')));</script>
   </head><body>
   <section class="cover">
-    <div class="brand"><img src="/public/favicon/logo.png" alt="">${esc(SITE_NAME)}</div>
+    <div class="brand"><img src="/public/favicon/favicon.svg" alt="">${esc(SITE_NAME)}</div>
     <h1>${esc(book.title)}</h1>
     ${coverFigure}
     <footer>${ADDRESS.city}, ${year}</footer>

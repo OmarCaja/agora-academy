@@ -1,0 +1,271 @@
+---
+import { Icon } from "astro-icon/components";
+
+// Site-wide search over the page. Any link or form with `data-search-open` opens it
+// (scripts/search-dialog.js); /buscar has the full list of results.
+---
+
+<dialog id="searchDialog" class="spotlight" aria-label="Buscar en toda la web" transition:persist>
+    <div class="panel">
+        <div class="box">
+            <Icon name="ph:magnifying-glass" aria-hidden="true" />
+            <input
+                type="search"
+                id="spotlightInput"
+                placeholder="Buscar en toda la web"
+                aria-label="Buscar teoría, ejercicios y exámenes"
+                role="combobox"
+                aria-expanded="false"
+                aria-controls="spotlightResults"
+                aria-autocomplete="list"
+                autocomplete="off"
+                enterkeyhint="go"
+                autofocus
+            />
+            <button type="button" data-search-close aria-label="Cerrar la búsqueda">
+                <kbd aria-hidden="true">Esc</kbd>
+                <Icon name="ph:x-bold" aria-hidden="true" />
+            </button>
+        </div>
+        <div id="spotlightResults" class="results" role="listbox" aria-label="Resultados" hidden></div>
+        <div class="foot">
+            <p id="spotlightStatus" role="status"></p>
+            <a id="spotlightAll" href="/buscar/" class="link" hidden>Ver todos</a>
+        </div>
+    </div>
+</dialog>
+
+<script>
+    import "../scripts/search-dialog.js";
+</script>
+
+<style>
+    /* The dialog itself is only the place of the panel: a click on it is a click outside. */
+    .spotlight {
+        width: min(660px, 100% - 24px);
+        max-width: none;
+        max-height: none;
+        margin: clamp(12px, 14dvh, 140px) auto auto;
+        padding: 0;
+        color: var(--text-primary);
+        background: none;
+        border: none;
+        overflow: visible;
+        opacity: 0;
+        transform: translateY(-8px) scale(0.98);
+        transition: opacity var(--transition), transform var(--transition), display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+    }
+
+    .spotlight[open] {
+        opacity: 1;
+        transform: none;
+    }
+
+    .spotlight::backdrop {
+        background: rgba(0, 0, 0, 0.28);
+        backdrop-filter: blur(6px);
+        -webkit-backdrop-filter: blur(6px);
+        opacity: 0;
+        transition: opacity var(--transition), display 0.18s allow-discrete, overlay 0.18s allow-discrete;
+    }
+
+    .spotlight[open]::backdrop {
+        opacity: 1;
+    }
+
+    @starting-style {
+        .spotlight[open] {
+            opacity: 0;
+            transform: translateY(-8px) scale(0.98);
+        }
+
+        .spotlight[open]::backdrop {
+            opacity: 0;
+        }
+    }
+
+    :global(html:has(#searchDialog[open])) {
+        overflow: hidden;
+        scrollbar-gutter: stable;
+    }
+
+    .panel {
+        display: flex;
+        flex-direction: column;
+        max-height: calc(100dvh - clamp(12px, 14dvh, 140px) - 12px);
+        background: var(--glass-raised);
+        backdrop-filter: var(--glass-blur);
+        -webkit-backdrop-filter: var(--glass-blur);
+        border: 1px solid var(--rule-color);
+        border-radius: 16px;
+        overflow: hidden;
+    }
+
+    .box {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 6px 8px 6px 20px;
+    }
+
+    .box > :global(svg) {
+        flex-shrink: 0;
+        width: 24px;
+        height: 24px;
+        color: var(--text-muted);
+    }
+
+    .box input {
+        flex: 1;
+        min-width: 0;
+        min-height: 56px;
+        font-size: 1.375rem;
+        color: inherit;
+        background: none;
+        border: none;
+        outline: none; /* the caret and the panel itself show the focus: it is the only field */
+        -webkit-appearance: none;
+        appearance: none;
+    }
+
+    .box input::placeholder {
+        color: var(--text-muted);
+        opacity: 1;
+    }
+
+    .box input::-webkit-search-cancel-button {
+        display: none;
+    }
+
+    .box button {
+        display: grid;
+        place-items: center;
+        min-width: 48px;
+        height: 44px;
+        color: var(--text-muted);
+        background: none;
+        border: none;
+        border-radius: var(--radius);
+        cursor: pointer;
+    }
+
+    .box button:hover {
+        color: var(--text-primary);
+    }
+
+    .box button :global(svg) {
+        display: none;
+        width: 18px;
+        height: 18px;
+    }
+
+    kbd {
+        padding: 0 7px;
+        font-family: inherit;
+        font-size: var(--font-size-xs);
+        line-height: 22px;
+        border: 1px solid var(--rule-color);
+        border-radius: 4px;
+    }
+
+    @media (pointer: coarse) {
+        kbd {
+            display: none;
+        }
+
+        .box button :global(svg) {
+            display: block;
+        }
+    }
+
+    .results {
+        min-height: 0;
+        padding: 4px 8px 8px;
+        overflow-y: auto;
+        overscroll-behavior: contain;
+        scrollbar-width: thin;
+        border-top: 1px solid var(--rule-color);
+    }
+
+    .results :global(.spot-heading) {
+        margin: 0;
+        padding: 10px 12px 4px;
+        font-size: var(--font-size-xs);
+        color: var(--text-muted);
+    }
+
+    .results :global(.spot-row) {
+        display: flex;
+        align-items: center;
+        gap: var(--spacing-sm);
+        min-height: 52px;
+        padding: 7px 12px;
+        color: var(--text-primary);
+        text-decoration: none;
+        border-radius: var(--radius);
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    .results :global(.spot-row[aria-selected="true"]) {
+        background: var(--marker);
+    }
+
+    .results :global(.spot-text) {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .results :global(.spot-title),
+    .results :global(.spot-where) {
+        display: block;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+    }
+
+    .results :global(.spot-title) {
+        font-weight: 600;
+        line-height: 1.35;
+    }
+
+    .results :global(.spot-where),
+    .results :global(.spot-kind) {
+        font-size: var(--font-size-xs);
+        line-height: 1.4;
+        color: var(--text-tertiary);
+    }
+
+    .results :global(.spot-kind) {
+        flex-shrink: 0;
+    }
+
+    .foot {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: var(--spacing-sm);
+        padding: 0 20px;
+        font-size: var(--font-size-sm);
+        border-top: 1px solid var(--rule-color);
+    }
+
+    .foot:has(p:empty) {
+        display: none;
+    }
+
+    .foot p {
+        margin: 0;
+        padding-block: 10px;
+        color: var(--text-tertiary);
+    }
+
+    .foot a {
+        display: inline-flex;
+        align-items: center;
+        min-height: 44px;
+    }
+
+    .foot a[hidden] {
+        display: none;
+    }
+</style>

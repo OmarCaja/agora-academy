@@ -41,6 +41,11 @@
     --spacing-xl: 64px;
     --spacing-2xl: clamp(64px, 9vw, 112px);
 
+    /* Frosted glass: the bar and the search dialog, which float over the page */
+    --glass: color-mix(in srgb, var(--bg-primary) 74%, transparent);
+    --glass-raised: color-mix(in srgb, var(--bg-raised) 80%, transparent);
+    --glass-blur: blur(20px) saturate(1.4);
+
     --radius: 8px;
     --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
     --transition: 0.18s var(--ease); /* hover, press, colour */
@@ -80,6 +85,13 @@
     --band: #262626;
     --on-band: #f2f2f2;
     --on-band-soft: #cccccc;
+}
+
+@media (prefers-reduced-transparency: reduce) {
+    :root {
+        --glass: var(--bg-primary);
+        --glass-raised: var(--bg-raised);
+    }
 }
 
 /* ===== RESET & BASE ===== */
@@ -471,6 +483,11 @@ details[open] > summary .stroke {
 
 ::view-transition-new(root) {
     animation: fade-in 0.28s 0.08s ease-out both;
+}
+
+/* The snapshot of the bar has no blur of its own. */
+::view-transition-group(nav) {
+    backdrop-filter: var(--glass-blur);
 }
 
 ::view-transition-old(nav) {

@@ -70,8 +70,8 @@ const reasons = [
         <div class="study-intro">
             <h2>Encuentra lo que estás estudiando</h2>
             <p>Busca un concepto o elige tu curso para ver su teoría, sus ejercicios y sus exámenes.</p>
-            {/* Same engine as /buscar, which shows the results. */}
-            <form action="/buscar/" method="get" role="search" class="finder">
+            {/* Opens the search dialog with the query; without JavaScript, /buscar. */}
+            <form action="/buscar/" method="get" role="search" class="finder" data-search-open>
                 <label class="sr-only" for="finder-input">Buscar un concepto en toda la web</label>
                 <div class="field">
                     <Icon name="ph:magnifying-glass" aria-hidden="true" />

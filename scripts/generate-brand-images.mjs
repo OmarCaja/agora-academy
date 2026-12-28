@@ -6,7 +6,7 @@
  *
  *   node scripts/generate-brand-images.mjs
  *
- * public/favicon/logo.png is not touched: the book and exam PDFs print it.
+ * public/favicon/logo.png is not touched. The book and exam PDFs print favicon.svg.
  */
 import { execFileSync } from 'node:child_process';
 import fs from 'node:fs';

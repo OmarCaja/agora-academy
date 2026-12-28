@@ -7,12 +7,12 @@ import SearchBox from "../components/SearchBox.astro";
 
 <BaseLayout
     title="Buscar"
-    description="Busca definiciones, teoremas, propiedades y procedimientos de matemáticas en toda la web y abre el tema o el libro PDF en la página exacta."
+    description="Busca teoría, ejercicios y exámenes de matemáticas en toda la web y abre el tema, la hoja o el libro PDF en la página exacta."
     currentPage="buscar"
 >
     <div class="content-section measure">
         <Breadcrumbs items={[{ label: "Inicio", href: "/" }, { label: "Buscar" }]} />
-        <Header title="Buscar" subtitle="Definiciones, teoremas y procedimientos de todos los temas, con enlace a la web y a la página del libro PDF." />
+        <Header title="Buscar" subtitle="Teoría, ejercicios y exámenes, con enlace a la web y al PDF." />
         <SearchBox
             placeholder="Regla de Sarrus, mcd, Bayes…"
             label="Buscar en toda la web (pulsa / para enfocar)"

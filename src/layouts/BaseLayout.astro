@@ -24,6 +24,7 @@ const ogImageAlt =
 
 import GlobalNav from "../components/GlobalNav.astro";
 import Menu from "../components/Menu.astro";
+import SearchDialog from "../components/SearchDialog.astro";
 import Footer from "../components/Footer.astro";
 import ReadingProgressBar from "../components/ReadingProgressBar.astro";
 import ScrollToTop from "../components/ScrollToTop.astro";
@@ -215,6 +216,7 @@ import "../styles/global.css";
     <Footer />
 
     <ScrollToTop transition:persist />
+    <SearchDialog />
 
     <script>
       import "../scripts/animations.js";
