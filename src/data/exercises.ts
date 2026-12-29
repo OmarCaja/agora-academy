@@ -99,6 +99,7 @@ export const theoryOfSheets: Record<string, string[]> = {
     "2-eso/numeros-enteros": ["jerarquia", "potencias"],
     "2-eso/numeros-enteros/numeros-enteros-1": ["divisibilidad", "jerarquia"],
     "2-eso/fracciones": ["fracciones"],
+    "2-eso/razones-y-proporcionalidad": ["proporcionalidad-porcentajes", "interes-simple-compuesto"],
     "2-eso/polinomios": ["algebra"],
 
     "3-eso/ecuaciones": ["algebra"],
