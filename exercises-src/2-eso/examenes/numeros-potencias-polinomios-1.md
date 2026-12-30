@@ -90,18 +90,22 @@ $$12 - 3 \cdot 5 + (-8) : 4 = 12 - 15 - 2 = -5$$
 $$\text{Perímetro} = 2 \cdot x + 2 \cdot (2x + 4) = 2x + 4x + 8 = 6x + 8$$
 $$\text{Área} = x \cdot (2x + 4) = 2x^2 + 4x$$
 Para $x = 6$:
-$$\text{Perímetro} = 6 \cdot 6 + 8 = 44 \text{ m} \qquad \text{Área} = 2 \cdot 6^2 + 4 \cdot 6 = 72 + 24 = 96 \text{ m}^2$$
+$$\text{Perímetro} = 6 \cdot 6 + 8 = 44 \text{ m}$$
+$$\text{Área} = 2 \cdot 6^2 + 4 \cdot 6 = 72 + 24 = 96 \text{ m}^2$$
 
 ### Solución Ejercicio 5
 **a)** Sustituimos $x$ por $-2$:
-$$P(-2) = 2 \cdot (-2)^3 - 3 \cdot (-2)^2 + (-2) - 5 = -16 - 12 - 2 - 5 = -35$$
+$$P(-2) = 2 \cdot (-2)^3 - 3 \cdot (-2)^2 + (-2) - 5$$
+$$P(-2) = -16 - 12 - 2 - 5 = -35$$
 
 **b)** Multiplicamos $Q(x)$ por $2$ y restamos, cambiando todos los signos:
 $$2 \cdot Q(x) = 2x^2 - 8x + 6$$
-$$P(x) - 2 \cdot Q(x) = 2x^3 - 3x^2 + x - 5 - 2x^2 + 8x - 6 = 2x^3 - 5x^2 + 9x - 11$$
+$$P(x) - 2 \cdot Q(x) = 2x^3 - 3x^2 + x - 5 - 2x^2 + 8x - 6$$
+$$P(x) - 2 \cdot Q(x) = 2x^3 - 5x^2 + 9x - 11$$
 
 **c)** Multiplicamos cada término de $Q(x)$ por $2x$ y por $-1$, y agrupamos los semejantes:
-$$(x^2 - 4x + 3)(2x - 1) = 2x^3 - x^2 - 8x^2 + 4x + 6x - 3 = 2x^3 - 9x^2 + 10x - 3$$
+$$Q(x) \cdot (2x - 1) = 2x^3 - x^2 - 8x^2 + 4x + 6x - 3$$
+$$Q(x) \cdot (2x - 1) = 2x^3 - 9x^2 + 10x - 3$$
 
 **d)** Cuadrado de una suma y suma por diferencia:
 $$(x + 3)^2 = x^2 + 6x + 9 \qquad (x + 2)(x - 2) = x^2 - 4$$

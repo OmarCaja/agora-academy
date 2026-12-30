@@ -70,7 +70,8 @@ const description = `Ejercicios y exámenes de ${data.subject.toLowerCase()} de 
                                 data-search-text={topic.title}
                             >
                                 <h2>{topic.title}</h2>
-                                <SheetList sheets={topic.pdfs} />
+                                {/* One grid cell for both groups, exercises and exams. */}
+                                <div><SheetList sheets={topic.pdfs} /></div>
                             </section>
                         ))
                     }

@@ -84,7 +84,7 @@ const schema = {
 
         <Header title={title}>
             <div class="topic-meta">
-                <p>{course}. {count}{isExam && ", 10 puntos"}.</p>
+                <p>{course.replace(/\.$/, "")}. {count}{isExam && ", 10 puntos"}.</p>
                 <a class="btn btn-line" href={link.url} target="_blank" rel="noopener noreferrer">
                     <Icon name="ph:file-pdf" aria-hidden="true" />
                     Descargar en PDF
