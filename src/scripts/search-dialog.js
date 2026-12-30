@@ -1,5 +1,5 @@
 /**
- * The search dialog (SearchDialog.astro): opened by any [data-search-open] link or form and by
+ * The search dialog (SearchDialog.astro): opened by any [data-search-open] link and by
  * Cmd/Ctrl+K. The focus stays in the box; the arrows move through the results and Enter opens one.
  * Without JavaScript, or with a modified click, those links lead to /buscar as usual.
  */
@@ -79,10 +79,9 @@ const run = async () => {
     all.href = `/buscar/?q=${encodeURIComponent(query)}`;
 };
 
-const open = (query) => {
+const open = () => {
     const dialog = $("searchDialog");
     if (!dialog.open) dialog.showModal();
-    if (query !== undefined) $("spotlightInput").value = query;
     $("spotlightInput").select();
     run();
 };
@@ -95,15 +94,6 @@ document.addEventListener(
         if (!opener || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
         e.preventDefault();
         open();
-    },
-    true,
-);
-document.addEventListener(
-    "submit",
-    (e) => {
-        if (!e.target.matches("form[data-search-open]")) return;
-        e.preventDefault();
-        open(new FormData(e.target).get("q"));
     },
     true,
 );

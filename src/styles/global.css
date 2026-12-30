@@ -319,7 +319,7 @@ p {
     display: none;
 }
 
-/* Search field: SearchBox.astro and the home page. */
+/* Search field: SearchBox.astro. */
 .field {
     position: relative;
     display: flex;

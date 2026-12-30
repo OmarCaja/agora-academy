@@ -2,6 +2,7 @@
 import { getCollection } from "astro:content";
 import { Icon } from "astro-icon/components";
 import BaseLayout from "../layouts/BaseLayout.astro";
+import LinkCards from "../components/LinkCards.astro";
 import LevelTags from "../components/LevelTags.astro";
 import TangentFigure from "../components/TangentFigure.astro";
 import { discoverAllExercises } from "../utils/discoverExercises";
@@ -29,17 +30,19 @@ const courses = levelOrder
     }))
     .filter((course) => course.topics.length + course.exercises.length > 0);
 
+const sheetCount = exercisePages.reduce((n, page) => n + page.count, 0);
 const materials = [
-    { href: "/teoria/", title: "Teoría", body: "Apuntes y fórmulas con ejemplos resueltos y gráficas.", count: plural(topics.length, "tema", "temas") },
-    { href: "/libros/", title: "Libros PDF", body: "La teoría reunida en libros para descargar e imprimir.", count: plural(BOOKS.length, "libro", "libros") },
-    { href: "/mapa/", title: "Mapa de conceptos", body: "Cómo se relacionan las definiciones y los teoremas de todos los temas.", count: "Interactivo" },
+    { href: "/teoria/", title: "Teoría", meta: plural(topics.length, "tema", "temas") },
+    { href: "/ejercicios/", title: "Ejercicios y exámenes", meta: `${sheetCount} PDF` },
+    { href: "/libros/", title: "Libros PDF", meta: plural(BOOKS.length, "libro", "libros") },
+    { href: "/mapa/", title: "Mapa de conceptos", meta: "Interactivo" },
 ];
 
 const reasons = [
-    { title: "Grupos reducidos", body: "Para una atención personalizada." },
-    { title: "Mejora del aprendizaje", body: "Con seguimiento del progreso de cada alumno." },
-    { title: "Razonamiento lógico", body: "Como base del aprendizaje." },
-    { title: "Pensamiento abstracto", body: "Aplicado a problemas reales." },
+    { title: "Grupos reducidos", body: "Con pocos alumnos por clase, la atención es personalizada." },
+    { title: "Seguimiento cercano", body: "Estamos pendientes del progreso de cada alumno." },
+    { title: "Razonar, no solo calcular", body: "El razonamiento lógico es la base, y se aplica a problemas reales." },
+    { title: "Material propio y gratuito", body: `${topics.length} temas de teoría, ${sheetCount} hojas de ejercicios y exámenes con soluciones y ${BOOKS.length} libros en PDF.` },
 ];
 ---
 
@@ -58,7 +61,10 @@ const reasons = [
                 </p>
                 <LevelTags />
                 <div class="hero-ctas">
-                    <a href="/#contacto" class="btn btn-solid">Contactar</a>
+                    <a href={WHATSAPP_URL} class="btn btn-solid" target="_blank" rel="noopener noreferrer">
+                        <Icon name="ph:whatsapp-logo" aria-hidden="true" />
+                        Escribir por WhatsApp
+                    </a>
                     <a href="#estudiar" class="btn btn-line">Material de estudio</a>
                 </div>
             </div>
@@ -68,18 +74,8 @@ const reasons = [
 
     <section id="estudiar" class="study shell">
         <div class="study-intro">
-            <h2>Encuentra lo que estás estudiando</h2>
-            <p>Busca un concepto o elige tu curso para ver su teoría, sus ejercicios y sus exámenes.</p>
-            {/* Opens the search dialog with the query; without JavaScript, /buscar. */}
-            <form action="/buscar/" method="get" role="search" class="finder" data-search-open>
-                <label class="sr-only" for="finder-input">Buscar un concepto en toda la web</label>
-                <div class="field">
-                    <Icon name="ph:magnifying-glass" aria-hidden="true" />
-                    <input type="search" id="finder-input" name="q" placeholder="Sarrus, mcd, Bayes…" autocomplete="off" />
-                    <kbd aria-hidden="true">/</kbd>
-                </div>
-                <button type="submit" class="btn btn-solid">Buscar</button>
-            </form>
+            <h2>Material de estudio</h2>
+            <p>Elige tu curso para ver su teoría, sus ejercicios y sus exámenes, o entra en todo el material.</p>
         </div>
 
         <div class="courses">
@@ -120,20 +116,10 @@ const reasons = [
                 </details>
             ))}
         </div>
-    </section>
 
-    <section class="shell" aria-label="Recursos y materiales">
-        <ul class="materials">
-            {materials.map((m) => (
-                <li>
-                    <a href={m.href}>
-                        <span class="material-title">{m.title}</span>
-                        <span class="material-body">{m.body}</span>
-                        <span class="meta-label">{m.count}</span>
-                    </a>
-                </li>
-            ))}
-        </ul>
+        <nav class="materials" aria-label="Todo el material">
+            <LinkCards items={materials} />
+        </nav>
     </section>
 
     <section class="reasons shell">
@@ -183,10 +169,6 @@ const reasons = [
         </div>
     </section>
 </BaseLayout>
-
-<script>
-    import "../scripts/home-finder.js";
-</script>
 
 <style>
     /* ===== HERO ===== */
@@ -244,14 +226,9 @@ const reasons = [
         padding-block: var(--spacing-2xl);
     }
 
-    .finder {
-        display: flex;
-        gap: 10px;
-        margin-top: var(--spacing-md);
-    }
-
-    .finder .field {
-        flex: 1;
+    .study-intro p {
+        max-width: 34em;
+        margin: 0;
     }
 
     .courses {
@@ -343,76 +320,13 @@ const reasons = [
     @media (min-width: 1000px) {
         .study {
             grid-template-columns: 0.8fr 1.2fr;
-            gap: 88px;
+            grid-template-rows: auto 1fr;
+            gap: var(--spacing-md) 88px;
         }
 
-        .study-intro {
-            position: sticky;
-            top: calc(var(--nav-h) + 40px);
-            align-self: start;
-        }
-    }
-
-    /* ===== MATERIALS ===== */
-    .materials {
-        list-style: none;
-        display: grid;
-        border-block: 1px solid var(--rule-color);
-    }
-
-    .materials a {
-        display: flex;
-        flex-direction: column;
-        gap: 6px;
-        height: 100%;
-        padding: var(--spacing-md) 0;
-        color: var(--text-primary);
-        text-decoration: none;
-    }
-
-    .materials li + li {
-        border-top: 1px solid var(--rule-color);
-    }
-
-    .material-title {
-        font-family: var(--font-display);
-        font-weight: 700;
-        font-size: var(--step-2);
-        line-height: 1.2;
-        color: var(--accent);
-    }
-
-    .materials a:hover .material-title {
-        color: var(--accent-strong);
-        text-decoration: underline;
-        text-decoration-thickness: 2px;
-        text-underline-offset: 5px;
-    }
-
-    .material-body {
-        color: var(--text-tertiary);
-    }
-
-    @media (min-width: 760px) {
-        .materials {
-            grid-template-columns: repeat(3, 1fr);
-        }
-
-        .materials a {
-            padding: var(--spacing-lg) var(--spacing-md);
-        }
-
-        .materials .meta-label {
-            margin-top: auto;
-        }
-
-        .materials li:first-child a {
-            padding-left: 0;
-        }
-
-        .materials li + li {
-            border-top: none;
-            border-left: 1px solid var(--rule-color);
+        .courses {
+            grid-column: 2;
+            grid-row: 1 / span 2;
         }
     }
 

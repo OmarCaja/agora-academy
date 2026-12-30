@@ -49,7 +49,8 @@ const year = new Date().getFullYear();
 
 <style>
     .site-footer {
-        padding-block: var(--spacing-lg);
+        /* Below the last line there is room for the scroll-to-top button (20px + 48px). */
+        padding-block: var(--spacing-lg) calc(80px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--rule-color);
     }
 
